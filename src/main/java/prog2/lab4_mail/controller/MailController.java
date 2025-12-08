@@ -6,13 +6,11 @@ import prog2.lab4_mail.entity.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import prog2.lab4_mail.repository.*;
-import java.util.ArrayList;
-import java.util.List;
 
 @RestController
 @RequestMapping("/mail")
 public class MailController {
+    @Autowired
     private MailService mailService;
 
 
