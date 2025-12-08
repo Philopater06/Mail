@@ -1,0 +1,9 @@
+<ul class="email-list">
+  @for (email of emails(); track email.id) {
+    <li class="email-item" [class.unread]="email.unread" [routerLink]="['/inbox', email.id]">
+      <div class="sender">{{ email.sender }}</div>
+      <div class="title">{{ email.title }}</div>
+      <div class="time">{{ email.time }}</div>
+    </li>
+  }
+</ul>

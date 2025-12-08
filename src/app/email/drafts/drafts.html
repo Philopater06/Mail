@@ -1,0 +1,9 @@
+<div class="email-list">
+  @for (draft of drafts(); track draft.id) {
+    <div class="email-item" (click)="openDraft(draft)">
+      <div class="sender">{{ draft.sender }}</div>
+      <div class="title">{{ draft.title }}</div>
+      <div class="time">{{ draft.time }}</div>
+    </div>
+  }
+</div>

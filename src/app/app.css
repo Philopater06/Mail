@@ -1,0 +1,23 @@
+.main-layout {
+  display: grid;
+  grid-template-areas:
+    "header header"
+    "sidebar content";
+  grid-template-rows: auto 1fr;
+  grid-template-columns: auto 1fr;
+  height: 100vh;
+}
+
+app-header {
+  grid-area: header;
+}
+
+app-sidebar {
+  grid-area: sidebar;
+}
+
+.content {
+  grid-area: content;
+  overflow-y: auto;
+  padding: 20px;
+}

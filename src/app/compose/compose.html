@@ -1,0 +1,16 @@
+<div class="compose-backdrop" (click)="close()"></div>
+<div class="compose-window">
+  <div class="compose-header">
+    <span>New Message</span>
+    <button (click)="close()">&times;</button>
+  </div>
+  <div class="compose-body">
+    <input [(ngModel)]="email.to" placeholder="To" />
+    <input [(ngModel)]="email.subject" placeholder="Subject" />
+    <textarea [(ngModel)]="email.body" placeholder="Body"></textarea>
+  </div>
+  <div class="compose-footer">
+    <button (click)="send()">Send</button>
+    <button>Attach</button>
+  </div>
+</div>
