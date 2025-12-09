@@ -1,15 +1,97 @@
 @if (email | async; as email) {
-  <div class="email-detail">
-    <div class="header">
-      <h2>{{ email.title }}</h2>
-      <div class="sender">From: {{ email.sender }}</div>
-      <div class="time">{{ email.time }}</div>
+  <div class="email-detail-container">
+    <div class="email-detail">
+      <!-- Header -->
+      <div class="email-header">
+        <button class="back-btn" routerLink="/inbox">
+          ← Back
+        </button>
+        <div class="email-actions">
+          <button class="icon-btn" (click)="toggleStar()" title="Star">
+            @if (email.isStarred) {
+              <span>⭐</span>
+            } @else {
+              <span>☆</span>
+            }
+          </button>
+          <button class="icon-btn" (click)="deleteEmail()" title="Delete">
+            🗑️
+          </button>
+          <button class="icon-btn" (click)="reply()" title="Reply">
+            ↩️
+          </button>
+        </div>
+      </div>
+
+      <!-- Subject -->
+      <div class="email-subject">
+        <h1>{{ email.subject }}</h1>
+        @if (email.priority === EmailPriority.URGENT || email.priority === EmailPriority.HIGH) {
+          <span 
+            class="priority-badge"
+            [style.background]="getPriorityColor(email.priority)">
+            {{ getPriorityLabel(email.priority) }}
+          </span>
+        }
+      </div>
+
+      <!-- Sender Info -->
+      <div class="email-sender-info">
+        <div class="sender-avatar">
+          {{ email.sender.charAt(0).toUpperCase() }}
+        </div>
+        <div class="sender-details">
+          <div class="sender-name">{{ email.sender }}</div>
+          <div class="sender-email">{{ email.senderEmail }}</div>
+          <div class="email-meta">
+            To: {{ email.recipients.join(', ') }}
+            @if (email.cc && email.cc.length > 0) {
+              <span class="cc-info">Cc: {{ email.cc.join(', ') }}</span>
+            }
+          </div>
+        </div>
+        <div class="email-timestamp">
+          {{ formatTimestamp(email.timestamp) }}
+        </div>
+      </div>
+
+      <!-- Attachments -->
+      @if (email.attachments && email.attachments.length > 0) {
+        <div class="attachments-section">
+          <div class="attachments-header">
+            <span class="attachments-icon">📎</span>
+            <span>{{ email.attachments.length }} attachment(s)</span>
+          </div>
+          <div class="attachments-list">
+            @for (attachment of email.attachments; track attachment.id) {
+              <div class="attachment-card">
+                <span class="attachment-icon">📄</span>
+                <div class="attachment-info">
+                  <div class="attachment-name">{{ attachment.name }}</div>
+                  <div class="attachment-size">{{ formatFileSize(attachment.size) }}</div>
+                </div>
+                <button class="btn-download" (click)="downloadAttachment(attachment.id)">
+                  ⬇ Download
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Body -->
+      <div class="email-body">
+        <div [innerHTML]="email.body"></div>
+      </div>
     </div>
-    <div class="content">
-      <p>{{ email.content }}</p>
-    </div>
-    <a routerLink="/inbox">Back to Inbox</a>
   </div>
 } @else {
-  <p>Email not found.</p>
+  <div class="empty-state">
+    <div class="empty-icon">📧</div>
+    <h3>Email not found</h3>
+    <p>This email may have been deleted or moved.</p>
+    <button class="btn btn-primary" routerLink="/inbox">
+      Back to Inbox
+    </button>
+  </div>
 }

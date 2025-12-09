@@ -1,14 +1,14 @@
 import { Injectable, signal } from '@angular/core';
-import { Email } from './email/email.service';
+import { DraftEmail } from './models/email.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ComposeService {
   isComposeOpen = signal(false);
-  draftEmail = signal<Partial<Email> | null>(null);
+  draftEmail = signal<Partial<DraftEmail> | null>(null);
 
-  open(email?: Partial<Email>) {
+  open(email?: Partial<DraftEmail>) {
     this.isComposeOpen.set(true);
     if (email) {
       this.draftEmail.set(email);

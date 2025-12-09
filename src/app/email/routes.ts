@@ -14,7 +14,15 @@ export const EMAIL_ROUTES: Routes = [
     component: ListComponent
   },
   {
-    path: 'inbox/:id',
+    path: 'folder/:folderId',
+    component: ListComponent
+  },
+  {
+    path: 'folder/:folderId/:mode',
+    component: ListComponent
+  },
+  {
+    path: 'email/:id',
     component: DetailComponent
   },
   {

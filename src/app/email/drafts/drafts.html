@@ -1,9 +1,72 @@
-<div class="email-list">
-  @for (draft of drafts(); track draft.id) {
-    <div class="email-item" (click)="openDraft(draft)">
-      <div class="sender">{{ draft.sender }}</div>
-      <div class="title">{{ draft.title }}</div>
-      <div class="time">{{ draft.time }}</div>
+<div class="drafts-container">
+  <div class="drafts-header">
+    <h2>Drafts</h2>
+    <button class="btn btn-secondary" (click)="loadDrafts()" [disabled]="loading()">
+      @if (loading()) {
+        <span>↻ Loading...</span>
+      } @else {
+        <span>↻ Refresh</span>
+      }
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner">↻</div>
+      <p>Loading drafts...</p>
+    </div>
+  } @else if (drafts().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">📝</div>
+      <h3>No drafts</h3>
+      <p>Drafts you save will appear here</p>
+    </div>
+  } @else {
+    <div class="drafts-list">
+      @for (draft of drafts(); track draft.id) {
+        <div class="draft-item" (click)="openDraft(draft)">
+          <div class="draft-content">
+            <div class="draft-recipients">
+              <span class="label">To:</span>
+              <span class="recipients">
+                @if (draft.recipients.length > 0) {
+                  {{ draft.recipients.join(', ') }}
+                } @else {
+                  <span class="empty">(no recipients)</span>
+                }
+              </span>
+            </div>
+            <div class="draft-subject">
+              @if (draft.subject) {
+                {{ draft.subject }}
+              } @else {
+                <span class="empty">(no subject)</span>
+              }
+            </div>
+            <div class="draft-preview">
+              @if (draft.body) {
+                {{ draft.body.substring(0, 100) }}{{ draft.body.length > 100 ? '...' : '' }}
+              } @else {
+                <span class="empty">(no content)</span>
+              }
+            </div>
+          </div>
+          <div class="draft-meta">
+            <div class="draft-time">{{ formatTime(draft.savedAt) }}</div>
+            @if (draft.attachments && draft.attachments.length > 0) {
+              <span class="attachment-badge" title="{{ draft.attachments.length }} attachment(s)">
+                📎 {{ draft.attachments.length }}
+              </span>
+            }
+            <button 
+              class="delete-btn"
+              (click)="deleteDraft(draft.id!, $event)"
+              title="Delete draft">
+              🗑️
+            </button>
+          </div>
+        </div>
+      }
     </div>
   }
 </div>
