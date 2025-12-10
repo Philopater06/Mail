@@ -10,7 +10,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
+@Builder(toBuilder = true)
 public class User {
 
     @Id
@@ -85,6 +85,31 @@ public class User {
     fetch = FetchType.LAZY
     )
     @JsonIgnore
+    @ToString.Exclude
     private List<Mail> receivedEmails;
+
+    @ManyToMany(
+            cascade = {
+                    CascadeType.DETACH,
+                    CascadeType.MERGE,
+                    CascadeType.PERSIST,
+                    CascadeType.REFRESH
+            },
+            fetch = FetchType.LAZY
+    )
+    @JoinTable(
+            name = "user_trash_map",
+            joinColumns=@JoinColumn(
+                    name = "user_id",
+                    referencedColumnName = "userId"
+            ),
+            inverseJoinColumns = @JoinColumn(
+                    name="mail_id",
+                    referencedColumnName = "mailId"
+            )
+    )
+    @JsonIgnore
+    @ToString.Exclude
+    private List<Mail> trash;
 
 }

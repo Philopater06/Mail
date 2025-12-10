@@ -7,13 +7,13 @@ import java.util.List;
 
 @Repository
 public interface ContactRepository extends JpaRepository<Contact, Long> {
-    List<Contact> findAllByUserId(Long userId);
+    List<Contact> findAllByUser_UserId(Long userId);
 
-    List<Contact> findByUserIdAndFirstNameContainingOrUserIdAndLastNameContainingOrUserIdAndEmailContaining(
-            Long userId1, String firstName,
-            Long userId2, String lastName,
-            Long userId3, String email
-    );
+//    List<Contact> findByUserIdAndFirstNameContainingOrUserIdAndLastNameContainingOrUserIdAndEmailContaining(
+//            Long userId1, String firstName,
+//            Long userId2, String lastName,
+//            Long userId3, String email
+//    );
 
-    boolean existsByUserIdAndEmail(Long userId, String email);
+    boolean existsByUser_UserIdAndEmail(Long userId, String email);
 }

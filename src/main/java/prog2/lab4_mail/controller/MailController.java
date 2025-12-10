@@ -71,5 +71,14 @@ public class MailController {
         return mailService.sortByPriority(mails,order);
     }
 
+    @PostMapping("/moveToTrash/{userId}")
+    public ResponseEntity<?> moveToTrash(@PathVariable Long userId, @RequestBody long mailId){
+        return mailService.moveToTrash(userId,mailId);
+    }
+    @PostMapping("/restoreFromTrash/{userId}")
+    public ResponseEntity<?> restoreFromTrash(@PathVariable Long userId, @RequestBody long mailId){
+        return mailService.restoreFromTrash(userId,mailId);
+    }
+
 
 }

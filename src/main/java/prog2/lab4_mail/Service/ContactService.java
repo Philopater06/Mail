@@ -24,7 +24,7 @@ public class ContactService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         // Check if contact already exists
-        if(contactRepository.existsByUserIdAndEmail(userId, contact.getEmail())){
+        if(contactRepository.existsByUser_UserIdAndEmail(userId, contact.getEmail())){
             throw new RuntimeException("This email is already in your contacts.");
         }
         // Add the new contact
@@ -34,7 +34,7 @@ public class ContactService {
 
     // GET ALL CONTACTS
     public List<Contact> getUserContacts(Long userId) {
-        return contactRepository.findAllByUserId(userId);
+        return contactRepository.findAllByUser_UserId(userId);
     }
 
     // UPDATE CONTACT
@@ -54,7 +54,7 @@ public class ContactService {
 
     // SEARCH CONTACT
     public List<Contact> searchContacts(Long userId, String query) {
-        return contactRepository.findAllByUserId(userId).stream()
+        return contactRepository.findAllByUser_UserId(userId).stream()
                 .filter(c -> c.getEmail().contains(query) ||
                         c.getFirstName().contains(query) ||
                         c.getLastName().contains(query))

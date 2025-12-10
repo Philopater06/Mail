@@ -240,4 +240,53 @@ public class MailService {
         return prioritySort.sort(mails,order);
     }
 
+    public ResponseEntity<?> moveToTrash(Long userId, Long mailId){
+        User user=userRepository.findByUserId(userId);
+        List<Mail> sentMails=user.getSentEmails();
+        List<Mail> receivedMails=user.getReceivedEmails();
+        List<Mail> userAllMails=new ArrayList<>(sentMails);
+        userAllMails.addAll(receivedMails);
+        Mail mail=mailRepository.findByMailId(mailId);
+
+        if(mail==null){
+            return ResponseEntity.ok("mail not found");
+        }
+        List<Mail> trashMails = user.getTrash();
+        if(!userAllMails.contains(mail)){
+            return ResponseEntity.ok("this mail isn't there");
+        }else{
+            if(trashMails.contains(mail)){
+                return ResponseEntity.ok("this mail is trashed already");
+            }
+            mail.setDeletedDate(LocalDateTime.now().toString());
+            mailRepository.save(mail);
+            trashMails.add(mail);
+             user.setTrash(trashMails);
+            userRepository.save(user);
+            return ResponseEntity.ok("mail is now trashed");
+        }
+    }
+    public ResponseEntity<?> restoreFromTrash(Long userId, Long mailId){
+        Mail mail=mailRepository.findByMailId(mailId);
+        if(mail==null){
+            return ResponseEntity.ok("mail not found");
+        }
+        if(mail.getDeletedDate()==null){
+            return ResponseEntity.ok("this mail already restored");
+
+        }else{
+            User user = userRepository.findByUserId(userId);
+            List<Mail> trashMails = user.getTrash();
+            if(!trashMails.contains(mail)){
+                return ResponseEntity.ok("this mail is not there");
+            }else{
+                trashMails.remove(mail);
+                mail.setDeletedDate(null);
+                mailRepository.save(mail);
+                user.setTrash(trashMails);
+                userRepository.save(user);
+                return ResponseEntity.ok("mail is now restored");
+            }
+        }
+    }
 }
