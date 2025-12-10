@@ -9,7 +9,8 @@ import java.util.List;
 
 @Repository
 public interface MailRepository extends JpaRepository<Mail, Long> {
-    public List<Mail> findByReceiverContains(User user);
+    public List<Mail> findByReceiversContains(User user);
     public Mail findByMailId(Long mailId);
+    public List<Mail> findBySender(User user);
 
 }

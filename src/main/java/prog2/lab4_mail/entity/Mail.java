@@ -2,7 +2,10 @@ package prog2.lab4_mail.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
@@ -10,7 +13,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
+@Builder(toBuilder = true)
 public class Mail {
 
     @Id
@@ -41,7 +44,9 @@ public class Mail {
                     referencedColumnName = "userId"
             )
     )
-    private List<User> receiver;
+    private List<User> receivers;
+
+
     @ManyToOne
     @JoinColumn(
             name = "folder_id",
@@ -49,12 +54,18 @@ public class Mail {
     )
     private Folder folder;
 
+
     @Column(
             name = "is_draft",
             nullable = false
     )
     private Boolean isDraft;
 
+    @Column(nullable = false)
+    private String createdDate;
 
+    @Builder.Default
+    @Column(columnDefinition = "bigint default 1")
+    private Long priority = 1L;
 
 }

@@ -23,12 +23,10 @@ public class UserController {
     public ResponseEntity<String> delete(@RequestBody Long userId) {
         return userService.delete(userId);
     }
-    
+
     @GetMapping("/getAll")
     public List<User> getAll() {
         return userService.getAll();
     }
+
 }
-
-
-

@@ -75,7 +75,7 @@ public class User {
     // 2. RECEIVED EMAILS
     // Maps to 'private List<User> receiver' in Mail.java
     @ManyToMany(
-            mappedBy = "receiver",
+            mappedBy = "receivers",
             cascade = {
             CascadeType.DETACH,
             CascadeType.MERGE,

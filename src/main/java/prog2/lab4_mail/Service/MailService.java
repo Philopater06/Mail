@@ -3,14 +3,19 @@ package prog2.lab4_mail.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
+import prog2.lab4_mail.DTO.MailFilterDto;
 import prog2.lab4_mail.DTO.MailRequestDto;
+import prog2.lab4_mail.DTO.SortStrategyDto;
+import prog2.lab4_mail.Filter.*;
+import prog2.lab4_mail.Interfaces.Criteria;
+import prog2.lab4_mail.Sort.SortByDate;
+import prog2.lab4_mail.Sort.SortByPriority;
 import prog2.lab4_mail.entity.Mail;
 import prog2.lab4_mail.entity.User;
 import prog2.lab4_mail.repository.MailRepository;
 import prog2.lab4_mail.repository.UserRepository;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,53 +27,217 @@ public class MailService {
     private MailRepository mailRepository;
 
     public ResponseEntity<Mail> addDraft(Long userId, MailRequestDto draft) {
-        Mail mail = new Mail();
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
-        mail.setSender(user);
-        mail.setBody(draft.getBody());
-        mail.setSubject(draft.getSubject());
-        mail.setIsDraft(true);
+        Mail mail = Mail.builder()
+                .sender(user)
+                .body(draft.getBody())
+                .subject(draft.getSubject())
+                .isDraft(true)
+                .createdDate(LocalDateTime.now().toString())
+                .priority(draft.getPriority())
+                .build();
 
         if (draft.getReceiverEmails() != null && !draft.getReceiverEmails().isEmpty()) {
             List<User> realReceivers = new ArrayList<>();
             for (String receiverEmail : draft.getReceiverEmails()) {
-                User realReceiver = userRepository.findByEmail(receiverEmail);
-//                        .orElseThrow(() -> new RuntimeException("User not found"));
+                User realReceiver = userRepository.findByEmail(receiverEmail)
+                        .orElseThrow(() -> new RuntimeException("User not found"));
                 if (realReceiver != null) {
                     realReceivers.add(realReceiver);
                 }
             }
-            mail.setReceiver(realReceivers);
+            mail.setReceivers(realReceivers);
         }
 
         Mail savedDraft = mailRepository.save(mail);
         return ResponseEntity.ok(savedDraft);
     }
 
-
-    public ResponseEntity<?> send(Long userId, Long id) {
-
-        Mail mail = mailRepository.findByMailId(id);
-        if(!userId.equals(mail.getSender().getUserId())){
+    public ResponseEntity<?> editDraft(Long userId, Long id ,MailRequestDto draft) {
+        Mail originalMail = mailRepository.findById(id).orElseThrow(() -> new RuntimeException("Mail not found"));
+        if(!userId.equals(originalMail.getSender().getUserId())){
             return ResponseEntity.badRequest().body("Error: You can not send a not owned message");
         }
-        if(mail.getBody()==null || mail.getBody().isEmpty() ){
-            return ResponseEntity.badRequest().body("Error: You can not send an empty body");
-        }
-        if( mail.getSubject() == null || mail.getSubject().isEmpty()){
-            return ResponseEntity.badRequest().body("Error: You can not send an empty subject");
+        if(!originalMail.getIsDraft()){
+            return ResponseEntity.badRequest().body("Error: You can not edit a sent email");
         }
 
-        if(mail.getReceiver()==null || mail.getReceiver().isEmpty() ) {
-            return ResponseEntity.badRequest().body("Error: Receiver list cannot be empty");
+        List<User> realReceivers = new ArrayList<>();
+        if (draft.getReceiverEmails() != null && !draft.getReceiverEmails().isEmpty()) {
+            for (String receiverEmail : draft.getReceiverEmails()) {
+                User realReceiver = userRepository.findByEmail(receiverEmail)
+                        .orElseThrow(() -> new RuntimeException("User not found"));
+                if (realReceiver != null) {
+                    realReceivers.add(realReceiver);
+                }
+            }
         }
 
-        mail.setIsDraft(false);
-        mailRepository.save(mail);
-        //  mail.setIsDraft(dtoMail.getBody());
-        //  mail.setSubject(dtoMail.getSubject());
+        Mail updatedMail = originalMail.toBuilder()
+                .body(draft.getBody())
+                .subject(draft.getSubject())
+                .isDraft(true)
+                .receivers(realReceivers)
+                .priority(draft.getPriority())
+                .build();
 
-        return ResponseEntity.ok(mail);
+        mailRepository.save(updatedMail);
+        return ResponseEntity.ok(updatedMail);
+    }
+
+    public ResponseEntity<?> send(Long userId, Long id) {
+        Mail originalMail = mailRepository.findById(id).orElseThrow(() -> new RuntimeException("Mail not found"));
+        if(!userId.equals(originalMail.getSender().getUserId())){
+            return ResponseEntity.badRequest().body("Error: You can not send a not owned message");
+        }
+        Mail updatedMail = originalMail.toBuilder()
+                .isDraft(false)
+                .createdDate(LocalDateTime.now().toString())
+                .build();
+
+        if (updatedMail.getReceivers()==null){
+            return ResponseEntity.badRequest().body("Select at least one receiver");
+        }
+
+        updatedMail.setIsDraft(false);
+        mailRepository.save(updatedMail);
+        return ResponseEntity.ok(updatedMail);
+    }
+
+    public ResponseEntity<?> deleteDraft(Long userId, Long id) {
+        Mail mail = mailRepository.findByMailId(id);
+        if(!userId.equals(mail.getSender().getUserId())){
+            return ResponseEntity.badRequest().body("Error: You can not delete a not owned message");
+        }
+        mailRepository.delete(mail);
+        return ResponseEntity.ok("removed");
+    }
+
+
+    public ResponseEntity<?> deleteEmail(Long userId, Long id) {
+        Mail mail = mailRepository.findByMailId(id);
+        User user = userRepository.findByUserId(userId);
+        if(mail.getIsDraft()){
+            return ResponseEntity.ok("this is a draft ");
+        }
+        Mail updatedMail;
+        if(!userId.equals(mail.getSender().getUserId()) && !mail.getReceivers().contains(user)){
+
+            return ResponseEntity.badRequest().body("Error: You can not delete a not owned message");
+        }
+
+        if(userId.equals(mail.getSender().getUserId())){
+            updatedMail = mail.toBuilder()
+                    .sender(null)
+                    .build();
+
+            if(updatedMail.getSender()==null && updatedMail.getReceivers().isEmpty()){
+                mailRepository.delete(mail);
+                return ResponseEntity.ok("whole email is deleted");
+            }
+            return ResponseEntity.ok("you been removed as a sender form the email ");
+        }
+        List<User> updatedReceivers=new ArrayList<>();
+        for(User u : mail.getReceivers()){
+            if(!u.getUserId().equals(userId)){
+                updatedReceivers.add(u);
+            }
+        }
+        updatedMail = mail.toBuilder()
+                .receivers(updatedReceivers)
+                .build();
+
+        if(updatedMail.getSender()==null && updatedMail.getReceivers().isEmpty()){
+            mailRepository.delete(mail);
+            return ResponseEntity.ok("whole email is deleted");
+        }
+
+        mailRepository.save(updatedMail);
+        return ResponseEntity.ok("you been removed as a receiver form the email ");
+
+    }
+
+    public ResponseEntity<?> filter(Long userId, MailFilterDto filters){
+        List<Criteria> criterias = new ArrayList<>();
+        SortStrategyDto sorting = filters.getSorting();
+
+        List<Mail> mails = getAllEmails(userId);
+
+        if(filters.getSender() != null && !filters.getSender().isEmpty()){
+            criterias.add(new FromCriteria(filters.getSender()));
+        }
+        if(filters.getReceiver() != null && !filters.getReceiver().isEmpty()){
+            criterias.add(new ToCriteria(filters.getReceiver()));
+        }
+        if(filters.getBody() != null && !filters.getBody().isEmpty()){
+            criterias.add(new BodyCriteria(filters.getBody()));
+        }
+        if(filters.getSubject() != null && !filters.getSubject().isEmpty()){
+            criterias.add(new SubjectCriteria(filters.getSubject()));
+        }
+        if(filters.getPriority()!=0){
+            criterias.add(new PriorityCriteria(filters.getPriority()));
+        }
+        if(filters.getCreatedDate() != null){
+            criterias.add(new DateCriteria(filters.getCreatedDate()));
+        }
+
+        Criteria andCriteria =new AndCriteria(criterias);
+        List<Mail> filteredEmails =andCriteria.meetCriteria(mails);
+
+        if(sorting.getMethod().equals("byDate") ) {
+            filteredEmails = sortByDate(filteredEmails, sorting.getSortBy());
+        }
+        else if(sorting.getMethod().equals("byPriority") ) {
+            filteredEmails = sortByPriority(filteredEmails, sorting.getSortBy());
+        }
+
+        return ResponseEntity.ok(filteredEmails);
+    }
+
+    public List<Mail> getAllEmails(Long userId){
+        User user=userRepository.findByUserId(userId);
+        List<Mail> sentMails=user.getSentEmails();
+        List<Mail> receivedMails=user.getReceivedEmails();
+        List<Mail> userAllMails=new ArrayList<>(sentMails);
+        userAllMails.addAll(receivedMails);
+        userAllMails = sortByDate(userAllMails,"desc");
+        // dont concatnate
+        return userAllMails;
+    }
+
+    public ResponseEntity<?> search(Long userId, String word, SortStrategyDto sorting){
+        List<Mail> mails = getAllEmails(userId);
+        List<Criteria> criterias = new ArrayList<>();
+        criterias.add(new FromCriteria(word));
+        criterias.add(new ToCriteria(word));
+        criterias.add(new DateCriteria(word));
+        criterias.add(new SubjectCriteria(word));
+        criterias.add(new BodyCriteria(word));
+
+        Criteria orCriteria =new OrCriteria(criterias);
+        List<Mail> filteredEmails =orCriteria.meetCriteria(mails);
+
+        if(sorting.getMethod().equals("byDate") ) {
+            filteredEmails = sortByDate(filteredEmails, sorting.getSortBy());
+        }
+        else if(sorting.getMethod().equals("byPriority") ) {
+            filteredEmails = sortByPriority(filteredEmails, sorting.getSortBy());
+        }
+
+        return ResponseEntity.ok(filteredEmails);
+
+    }
+
+
+    public List<Mail> sortByDate(List<Mail> mails, String order){
+        SortByDate dateSort = new SortByDate();
+        return dateSort.sort(mails,order);
+    }
+
+    public List<Mail> sortByPriority(List<Mail> mails, String order){
+        SortByPriority prioritySort = new SortByPriority();
+        return prioritySort.sort(mails,order);
     }
 
 }
