@@ -3,6 +3,7 @@ package prog2.lab4_mail.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.data.util.Pair;
 
 import java.util.List;
 
@@ -88,28 +89,32 @@ public class User {
     @ToString.Exclude
     private List<Mail> receivedEmails;
 
-    @ManyToMany(
-            cascade = {
-                    CascadeType.DETACH,
-                    CascadeType.MERGE,
-                    CascadeType.PERSIST,
-                    CascadeType.REFRESH
-            },
-            fetch = FetchType.LAZY
-    )
-    @JoinTable(
-            name = "user_trash_map",
-            joinColumns=@JoinColumn(
-                    name = "user_id",
-                    referencedColumnName = "userId"
-            ),
-            inverseJoinColumns = @JoinColumn(
-                    name="mail_id",
-                    referencedColumnName = "mailId"
-            )
-    )
+//    @ManyToMany(
+//            cascade = {
+//                    CascadeType.DETACH,
+//                    CascadeType.MERGE,
+//                    CascadeType.PERSIST,
+//                    CascadeType.REFRESH
+//            },
+//            fetch = FetchType.LAZY
+//    )
+//    @JoinTable(
+//            name = "user_trash_map",
+//            joinColumns=@JoinColumn(
+//                    name = "user_id",
+//                    referencedColumnName = "userId"
+//            ),
+//            inverseJoinColumns = @JoinColumn(
+//                    name="mail_id",
+//                    referencedColumnName = "mailId"
+//            )
+//    )
+//    @JsonIgnore
+//    @ToString.Exclude
+
+    @OneToMany( cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     @ToString.Exclude
-    private List<Mail> trash;
+    private List<TrashItem> trash;
 
 }

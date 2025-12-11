@@ -1,0 +1,30 @@
+package prog2.lab4_mail.FiltersFactory;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import prog2.lab4_mail.Interfaces.FiltersFactory;
+import prog2.lab4_mail.Service.MailService;
+import prog2.lab4_mail.entity.Mail;
+
+import java.util.List;
+@Component
+public class FilterFactory {
+
+    @Autowired
+    private MailService mailService;
+
+    public FiltersFactory filtering(String name){
+
+        if(name.equalsIgnoreCase("draft")){
+            return new FilterDraft(mailService);
+        }else if(name.equalsIgnoreCase("sent")){
+            return new FilterSent(mailService);
+        }else if(name.equalsIgnoreCase("received")){
+            return new FilterReceived(mailService);
+        }else if(name.equalsIgnoreCase("inbox")){
+            return new FilterInbox(mailService);
+        }else{
+            return new FilterFolder(mailService,name);
+        }
+    }
+}

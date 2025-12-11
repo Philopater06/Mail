@@ -68,7 +68,5 @@ public class Mail {
     @Column(columnDefinition = "bigint default 1")
     private Long priority = 1L;
 
-    @Column()
-    private String deletedDate;
 
 }
