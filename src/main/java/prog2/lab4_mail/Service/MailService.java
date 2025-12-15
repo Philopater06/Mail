@@ -80,7 +80,7 @@ public class MailService {
             List<TrashItem> trash=user.getTrash();
 
             trash.removeIf(trashElement -> trashElement.getMail().equals(mail));
-            user.toBuilder().trash(trash).build();
+            user.setTrash(trash);
             userRepository.save(user);
             mailRepository.save(updatedMail);
             if(updatedMail.getSender()==null && updatedMail.getReceivers().isEmpty()){
