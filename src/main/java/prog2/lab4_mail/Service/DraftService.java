@@ -83,11 +83,14 @@ public class DraftService {
         if (draft.getReceiverEmails() != null && !draft.getReceiverEmails().isEmpty()) {
             List<User> realReceivers = new ArrayList<>();
             for (String receiverEmail : draft.getReceiverEmails()) {
-                User realReceiver = userRepository.findByEmail(receiverEmail)
-                        .orElseThrow(() -> new RuntimeException("User not found"));
-                if (realReceiver != null) {
-                    realReceivers.add(realReceiver);
+                User realReceiver = userRepository.findByEmail(receiverEmail).orElse(null);
+                if (realReceiver == null) {
+                    return ResponseEntity.badRequest().body("Receiver not found");
                 }
+//                        .orElseThrow(() -> new RuntimeException("User not found"));
+
+                realReceivers.add(realReceiver);
+
             }
             mail.setReceivers(realReceivers);
         }
@@ -122,11 +125,14 @@ public class DraftService {
         List<User> realReceivers = new ArrayList<>();
         if (draft.getReceiverEmails() != null && !draft.getReceiverEmails().isEmpty()) {
             for (String receiverEmail : draft.getReceiverEmails()) {
-                User realReceiver = userRepository.findByEmail(receiverEmail)
-                        .orElseThrow(() -> new RuntimeException("User not found"));
-                if (realReceiver != null) {
-                    realReceivers.add(realReceiver);
+                User realReceiver = userRepository.findByEmail(receiverEmail).orElse(null);
+                if (realReceiver == null) {
+                    return ResponseEntity.badRequest().body("Receiver not found");
                 }
+//                        .orElseThrow(() -> new RuntimeException("User not found"));
+
+                realReceivers.add(realReceiver);
+
             }
         }
 
