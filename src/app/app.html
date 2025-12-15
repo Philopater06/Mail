@@ -1,7 +1,9 @@
 <div class="main-layout">
-  <app-header></app-header>
-  <app-sidebar></app-sidebar>
-  <main class="content">
+  @if (!isLoginPage()) {
+    <app-header></app-header>
+    <app-sidebar></app-sidebar>
+  }
+  <main class="content" [class.login-content]="isLoginPage()">
     <router-outlet></router-outlet>
   </main>
   @if (composeService.isComposeOpen()) {

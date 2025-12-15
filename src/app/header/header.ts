@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { SidebarService } from '../sidebar/sidebar.service';
+import { AuthService } from '../services/auth.service';
 import { SortField } from '../models/email.model';
 
 @Component({
@@ -12,6 +13,7 @@ import { SortField } from '../models/email.model';
 export class HeaderComponent {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private authService = inject(AuthService);
 
   private readonly allowedSortFields = [SortField.DATE, SortField.PRIORITY];
 
@@ -20,6 +22,7 @@ export class HeaderComponent {
   protected sortDirection = signal<'asc' | 'desc'>('desc');
   protected readonly SortField = SortField;
   protected headerFiltersOpen = signal(false);
+  protected profileMenuOpen = signal(false);
   protected readonly sidebarService = inject(SidebarService);
 
   // filter controls in header dropdown
@@ -80,6 +83,15 @@ export class HeaderComponent {
     this.router.navigate([], { relativeTo: this.route, queryParams: { filters: current ? null : '1' }, queryParamsHandling: 'merge' });
   }
 
+  protected toggleProfileMenu() {
+    this.profileMenuOpen.set(!this.profileMenuOpen());
+  }
+
+  protected logout() {
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
+
   // helper for setting individual filter params
   // values like empty string/null will remove the param
   protected setHeaderFilter(key: string, value: any) {
@@ -87,5 +99,4 @@ export class HeaderComponent {
     if (value === undefined || value === '' || value === null) qp[key] = null; else qp[key] = value;
     this.router.navigate([], { relativeTo: this.route, queryParams: qp, queryParamsHandling: 'merge' });
   }
-
 }

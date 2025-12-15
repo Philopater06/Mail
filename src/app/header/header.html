@@ -32,6 +32,16 @@
     </div>
   </div>
   <div class="actions-container">
-    <div class="avatar">A</div>
+    <div class="profile-menu-wrapper">
+      <button class="avatar" (click)="toggleProfileMenu()" title="Profile menu">A</button>
+      @if (profileMenuOpen()) {
+        <div class="profile-menu">
+          <button class="profile-menu-item logout-btn" (click)="logout()">
+            <span class="logout-icon">↪</span>
+            Logout
+          </button>
+        </div>
+      }
+    </div>
   </div>
 </header>
