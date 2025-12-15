@@ -36,21 +36,14 @@ public class User {
 
 
     // --- CONTACTS ---
-    @ManyToMany
-    @JoinTable(
-            name = "user_contacts_map",
-            joinColumns=@JoinColumn(
-                    name = "user_id",
-                    referencedColumnName = "userId"
-            ),
-            inverseJoinColumns = @JoinColumn(
-                    name = "contact_id",
-                    referencedColumnName = "userId"
-            )
+    @OneToMany(
+            fetch = FetchType.LAZY,
+            cascade = CascadeType.ALL,
+            mappedBy = "user"
     )
     @JsonIgnore
-    @ToString.Exclude // Critical to prevent crashes
-    private List<User> contacts;
+    @ToString.Exclude
+    private List<Contact> contacts;
 
     // --- LABELS / FOLDERS ---
     @OneToMany(

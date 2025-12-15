@@ -15,6 +15,7 @@ public class MailFilterDto {
     private String receiver;
     private Long priority;
     private String subject;
+    private Boolean attachment;
     private String createdDate;
     private SortStrategyDto sorting;
 }

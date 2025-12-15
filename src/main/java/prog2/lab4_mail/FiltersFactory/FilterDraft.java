@@ -3,6 +3,7 @@ package prog2.lab4_mail.FiltersFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import prog2.lab4_mail.Interfaces.FiltersFactory;
+import prog2.lab4_mail.Service.DraftService;
 import prog2.lab4_mail.Service.MailService;
 import prog2.lab4_mail.entity.Mail;
 
@@ -12,13 +13,13 @@ public class FilterDraft implements FiltersFactory {
 
 
 
-    private final MailService mailService;
-    public FilterDraft(MailService mailService) {
-        this.mailService = mailService;
+    private final DraftService draftService;
+    public FilterDraft(DraftService draftService) {
+        this.draftService = draftService;
     }
 
     @Override
     public List<Mail> filter(Long userId){
-        return mailService.getDraft(userId);
+        return draftService.getDraft(userId);
     }
 }

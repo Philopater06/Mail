@@ -69,4 +69,12 @@ public class Mail {
     private Long priority = 1L;
 
 
+    @OneToMany(
+            mappedBy = "mail",
+            cascade = CascadeType.ALL,
+            fetch = FetchType.LAZY
+    )
+    private List<Attachment> attachments;
+
+
 }

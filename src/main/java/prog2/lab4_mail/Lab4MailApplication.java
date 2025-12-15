@@ -9,6 +9,9 @@ public class Lab4MailApplication {
     public static void main(String[] args) {
         SpringApplication.run(Lab4MailApplication.class, args);
         System.out.println("hell");
+        if("hell".contains("")){
+            System.out.println("hello");
+        }
     }
 
 }

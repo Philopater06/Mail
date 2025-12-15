@@ -18,6 +18,7 @@ public class MailRequestDto {
     private List<String> receiverEmails;
     private LocalDateTime createdDate;
     private Long priority;
+    private byte[] data;
 
 
 

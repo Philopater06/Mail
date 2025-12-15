@@ -1,14 +1,16 @@
 package prog2.lab4_mail.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import prog2.lab4_mail.DTO.ContactRequestDto;
 import prog2.lab4_mail.entity.Contact;
 import prog2.lab4_mail.Service.ContactService;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/contacts")
+@RequestMapping("/contacts")
 @CrossOrigin(origins = "http://localhost:4200")
 public class ContactController {
 
@@ -17,7 +19,7 @@ public class ContactController {
 
     // Create new contact
     @PostMapping("/add")
-    public Contact createContact(@RequestParam Long userId, @RequestBody Contact contact) {
+    public ResponseEntity<?> createContact(@RequestParam Long userId, @RequestBody ContactRequestDto contact) {
         return contactService.addContact(userId, contact);
     }
 
@@ -29,7 +31,7 @@ public class ContactController {
 
     // Update a contact
     @PutMapping("/update/{id}")
-    public Contact updateContact(@PathVariable Long id, @RequestBody Contact contactDetails) {
+    public ResponseEntity<?> updateContact(@PathVariable Long id, @RequestBody ContactRequestDto contactDetails) {
         return contactService.updateContact(id, contactDetails);
     }
 
