@@ -49,10 +49,10 @@ public class Mail {
 
     @ManyToOne
     @JoinColumn(
-            name = "folder_id",
-            referencedColumnName = "folderId"
+            name = "Label_id",
+            referencedColumnName = "labelId"
     )
-    private Folder folder;
+    private Label label;
 
 
     @Column(

@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -35,7 +34,7 @@ public class User {
     @OneToMany(mappedBy = "owner")
     @JsonIgnore
     @ToString.Exclude
-    private List<Folder> labels;
+    private List<Label> labels;
 
     // --- EMAILS ---
     @OneToMany(mappedBy = "sender", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
@@ -98,7 +97,7 @@ public class User {
         private String password;
         private List<TrashItem> trash;
         private List<Contact> contacts;
-        private List<Folder> labels;
+        private List<Label> labels;
         private List<Mail> sentEmails;
         private List<Mail> receivedEmails;
 
@@ -133,7 +132,7 @@ public class User {
             return this;
         }
 
-        public Builder labels(List<Folder> labels) {
+        public Builder labels(List<Label> labels) {
             this.labels = labels;
             return this;
         }
