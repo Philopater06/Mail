@@ -1,0 +1,10 @@
+-------------------------------------------------------------------------------
+Test set: mail.app.auth.service.AuthServiceTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 18.542 s <<< FAILURE! - in mail.app.auth.service.AuthServiceTest
+testLogin  Time elapsed: 0.909 s  <<< ERROR!
+org.springframework.orm.jpa.JpaSystemException: Specified result type [java.lang.String] did not match Query selection type [mail.app.auth.entity.mailUser] - multiple selections: use Tuple or array
+	at mail.app.auth.service.AuthServiceTest.testLogin(AuthServiceTest.java:27)
+Caused by: org.hibernate.query.QueryTypeMismatchException: Specified result type [java.lang.String] did not match Query selection type [mail.app.auth.entity.mailUser] - multiple selections: use Tuple or array
+	at mail.app.auth.service.AuthServiceTest.testLogin(AuthServiceTest.java:27)
+

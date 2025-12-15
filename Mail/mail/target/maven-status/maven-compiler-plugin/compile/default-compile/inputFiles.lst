@@ -1,0 +1,14 @@
+D:\Bavly\CSED\College\Third Term\Programming 2\Projects\Mail\mail\src\main\java\mail\app\auth\chain\handlers\PasswordStrengthHandler.java
+D:\Bavly\CSED\College\Third Term\Programming 2\Projects\Mail\mail\src\main\java\mail\app\auth\chain\handlers\ValidateUniqueEmailHandler.java
+D:\Bavly\CSED\College\Third Term\Programming 2\Projects\Mail\mail\src\main\java\mail\app\mailService.java
+D:\Bavly\CSED\College\Third Term\Programming 2\Projects\Mail\mail\src\main\java\mail\app\auth\repository\mailUserRepository.java
+D:\Bavly\CSED\College\Third Term\Programming 2\Projects\Mail\mail\src\main\java\mail\app\auth\chain\handlers\ValidatePasswordHandler.java
+D:\Bavly\CSED\College\Third Term\Programming 2\Projects\Mail\mail\src\main\java\mail\app\auth\context\AuthContext.java
+D:\Bavly\CSED\College\Third Term\Programming 2\Projects\Mail\mail\src\main\java\mail\app\auth\chain\AuthChainBuilder.java
+D:\Bavly\CSED\College\Third Term\Programming 2\Projects\Mail\mail\src\main\java\mail\app\auth\service\AuthService.java
+D:\Bavly\CSED\College\Third Term\Programming 2\Projects\Mail\mail\src\main\java\mail\app\mailController.java
+D:\Bavly\CSED\College\Third Term\Programming 2\Projects\Mail\mail\src\main\java\mail\app\Main.java
+D:\Bavly\CSED\College\Third Term\Programming 2\Projects\Mail\mail\src\main\java\mail\app\auth\chain\handlers\ValidateEmailExistence.java
+D:\Bavly\CSED\College\Third Term\Programming 2\Projects\Mail\mail\src\main\java\mail\app\auth\chain\handlers\ValidateEmailHandler.java
+D:\Bavly\CSED\College\Third Term\Programming 2\Projects\Mail\mail\src\main\java\mail\app\auth\chain\AuthHandler.java
+D:\Bavly\CSED\College\Third Term\Programming 2\Projects\Mail\mail\src\main\java\mail\app\auth\entity\mailUser.java
