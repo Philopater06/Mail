@@ -1,15 +1,37 @@
 <header class="header">
   <div class="logo-container">
-    <button class="menu-button">&#9776;</button>
+    <button class="menu-button" (click)="toggleSidebar()">
+      @if (sidebarService.isCollapsed()) {
+        <span>☰</span>
+      } @else {
+        <span>«</span>
+      }
+    </button>
     <h1 class="logo">Mail</h1>
   </div>
   <div class="search-container">
-    <input type="text" placeholder="Search mail" class="search-input">
+    <input
+      type="text"
+      placeholder="Search mail"
+      class="search-input"
+      [value]="searchQuery()"
+      (input)="searchQuery.set($any($event.target).value)"
+      (keyup.enter)="onSearchEnter()" />
+
+    <div class="search-controls" [class.open]="headerFiltersOpen()">
+      <select class="sort-select" (change)="onSortChange($event)" [value]="sortField()">
+        <option [value]="SortField.DATE" [selected]="sortField() === SortField.DATE">Date</option>
+        <option [value]="SortField.PRIORITY" [selected]="sortField() === SortField.PRIORITY">Priority</option>
+      </select>
+      <button class="btn small sort-toggle" (click)="toggleSortDirection()" [title]="sortDirection() === 'asc' ? 'Ascending' : 'Descending'" aria-label="Toggle sort direction">
+        @if (sortDirection() === 'asc') { ▲ <span>Asc.</span> } @else { ▼ <span>Desc.</span> }
+      </button>
+      <div class="filter-wrapper">
+        <button class="btn small filter-toggle" (click)="toggleFilters()" title="Filters">Filters</button>
+      </div>
+    </div>
   </div>
   <div class="actions-container">
-    <button class="action-button">?</button>
-    <button class="action-button">&#9881;</button>
-    <button class="action-button">&#8226;&#8226;&#8226;</button>
     <div class="avatar">A</div>
   </div>
 </header>

@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { ComposeService } from '../compose.service';
 import { FolderService } from '../services/folder.service';
+import { SidebarService } from './sidebar.service';
+import { EmailService } from '../email/email.service';
 import { Folder, SystemFolder, FolderType } from '../models/folder.model';
 
 @Component({
@@ -15,13 +17,14 @@ import { Folder, SystemFolder, FolderType } from '../models/folder.model';
 export class SidebarComponent {
   protected readonly composeService = inject(ComposeService);
   protected readonly folderService = inject(FolderService);
+  protected readonly emailService = inject(EmailService);
+  protected readonly sidebarService = inject(SidebarService);
   protected readonly router = inject(Router);
 
   protected folders = signal<Folder[]>([]);
   protected systemFolders = signal<Folder[]>([]);
   protected userFolders = signal<Folder[]>([]);
-  protected isCollapsed = signal(false);
-  protected showNewFolderDialog = signal(false);
+    protected showNewFolderDialog = signal(false);
   protected newFolderName = signal('');
 
   constructor() {
@@ -32,14 +35,29 @@ export class SidebarComponent {
    * Load all folders from service
    */
   loadFolders() {
-    this.folderService.getAllFolders().subscribe({
-      next: (folders) => {
-        this.folders.set(folders);
-        this.systemFolders.set(folders.filter(f => f.type === FolderType.SYSTEM));
-        this.userFolders.set(folders.filter(f => f.type === FolderType.USER));
-      },
-      error: (err) => console.error('Failed to load folders:', err)
-    });
+    // Get computed counts from EmailService and apply to generated folders
+    const applyCounts = () => {
+      const counts = this.emailService.computeFolderCounts();
+      this.folderService.getAllFolders().subscribe({
+        next: (folders) => {
+          const patched = folders.map(f => ({
+            ...f,
+            emailCount: counts[f.id]?.emailCount || 0,
+            unreadCount: counts[f.id]?.unreadCount || 0
+          }));
+          this.folders.set(patched);
+          this.systemFolders.set(patched.filter(f => f.type === FolderType.SYSTEM));
+          this.userFolders.set(patched.filter(f => f.type === FolderType.USER));
+        },
+        error: (err) => console.error('Failed to load folders', err)
+      });
+    };
+
+    // initial
+    applyCounts();
+
+    // refresh when emails change
+    this.emailService.emailsChanged$.subscribe(() => applyCounts());
   }
 
   /**
@@ -53,7 +71,8 @@ export class SidebarComponent {
    * Toggle sidebar collapsed state
    */
   toggleCollapse() {
-    this.isCollapsed.update(v => !v);
+    // retired - use SidebarService instead
+    this.sidebarService.toggle();
   }
 
   /**

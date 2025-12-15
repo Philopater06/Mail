@@ -5,21 +5,7 @@
   background: white;
 }
 
-.drafts-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 24px;
-  border-bottom: 2px solid #e0e0e0;
-  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-}
-
-.drafts-header h2 {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 600;
-  color: #202124;
-}
+/* (Removed drafts header styles — header markup removed from template) */
 
 .btn {
   padding: 8px 16px;

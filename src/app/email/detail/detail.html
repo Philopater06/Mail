@@ -1,27 +1,7 @@
 @if (email | async; as email) {
   <div class="email-detail-container">
     <div class="email-detail">
-      <!-- Header -->
-      <div class="email-header">
-        <button class="back-btn" routerLink="/inbox">
-          ← Back
-        </button>
-        <div class="email-actions">
-          <button class="icon-btn" (click)="toggleStar()" title="Star">
-            @if (email.isStarred) {
-              <span>⭐</span>
-            } @else {
-              <span>☆</span>
-            }
-          </button>
-          <button class="icon-btn" (click)="deleteEmail()" title="Delete">
-            🗑️
-          </button>
-          <button class="icon-btn" (click)="reply()" title="Reply">
-            ↩️
-          </button>
-        </div>
-      </div>
+      <!-- (Removed small page header — main header remains at top) -->
 
       <!-- Subject -->
       <div class="email-subject">

@@ -157,22 +157,12 @@ export class FolderService {
     return [
       {
         id: SystemFolder.INBOX,
-        name: 'Inbox',
+        name: 'Received',
         type: FolderType.SYSTEM,
         emailCount: 42,
         unreadCount: 12,
         icon: '📥',
         color: '#1a73e8',
-        createdAt: new Date()
-      },
-      {
-        id: SystemFolder.STARRED,
-        name: 'Starred',
-        type: FolderType.SYSTEM,
-        emailCount: 8,
-        unreadCount: 2,
-        icon: '⭐',
-        color: '#f9ab00',
         createdAt: new Date()
       },
       {
@@ -202,16 +192,6 @@ export class FolderService {
         emailCount: 3,
         unreadCount: 0,
         icon: '🗑️',
-        color: '#ea4335',
-        createdAt: new Date()
-      },
-      {
-        id: SystemFolder.SPAM,
-        name: 'Spam',
-        type: FolderType.SYSTEM,
-        emailCount: 15,
-        unreadCount: 15,
-        icon: '🚫',
         color: '#ea4335',
         createdAt: new Date()
       }

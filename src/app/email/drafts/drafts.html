@@ -1,14 +1,5 @@
 <div class="drafts-container">
-  <div class="drafts-header">
-    <h2>Drafts</h2>
-    <button class="btn btn-secondary" (click)="loadDrafts()" [disabled]="loading()">
-      @if (loading()) {
-        <span>↻ Loading...</span>
-      } @else {
-        <span>↻ Refresh</span>
-      }
-    </button>
-  </div>
+  <!-- (Removed small page header — main header remains at top) -->
 
   @if (loading()) {
     <div class="loading-state">

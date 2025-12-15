@@ -36,7 +36,7 @@ export class ListComponent implements OnInit {
   protected totalPages = signal(1);
   protected hasNext = signal(false);
   protected hasPrevious = signal(false);
-  protected pageSize = 20;
+  protected pageSize = 10;
 
   // Selection
   protected selectedEmails = signal<Set<string>>(new Set());
@@ -55,6 +55,10 @@ export class ListComponent implements OnInit {
   protected filterHasAttachments = signal<boolean | undefined>(undefined);
   protected filterPriority = signal<EmailPriority | undefined>(undefined);
   protected filterSender = signal('');
+  protected filterRecipient = signal('');
+  protected filterSubject = signal('');
+  protected filterBody = signal('');
+  protected filterDate = signal<string>('');
 
   // Search
   protected searchQuery = signal('');
@@ -75,6 +79,46 @@ export class ListComponent implements OnInit {
       this.currentFolder.set(folderId);
       this.isPriorityMode.set(params['mode'] === 'priority');
       this.loadEmails();
+    });
+
+    // React to query params for search/sort/filters coming from header
+    this.route.queryParams.subscribe(query => {
+      const q = query['q'] || '';
+      this.searchQuery.set(q);
+      this.isSearching.set(Boolean(q && q.length > 0));
+
+      if (query['sort'] !== undefined && query['sort'] !== null) {
+        const val = query['sort'] as SortField;
+        this.sortField.set(val);
+
+        // determine sort direction: explicit param 'sortDir' or sensible default
+        if (query['sortDir'] === 'asc' || query['sortDir'] === 'desc') {
+          this.sortDirection.set(query['sortDir'] === 'asc' ? SortDirection.ASC : SortDirection.DESC);
+        } else {
+          this.sortDirection.set(val === SortField.DATE ? SortDirection.DESC : SortDirection.ASC);
+        }
+      }
+
+      // Read filter params (if present) and set internal filters
+      this.filterUnread.set(query['unread'] === '1' ? true : undefined);
+      this.filterStarred.set(query['starred'] === '1' ? true : undefined);
+      this.filterHasAttachments.set(query['attachments'] === '1' ? true : undefined);
+      this.filterPriority.set(query['priority'] !== undefined ? (query['priority'] === '' ? undefined : +query['priority']) : undefined);
+      this.filterSender.set(query['sender'] || '');
+      this.filterRecipient.set(query['recipient'] || '');
+      this.filterSubject.set(query['subject'] || '');
+      this.filterBody.set(query['body'] || '');
+      this.filterDate.set(query['date'] || '');
+
+      this.showFilters.set(query['filters'] === '1');
+
+      // If searching, perform search, otherwise reload
+      if (this.isSearching()) {
+        this.performSearch();
+      } else {
+        this.currentPage.set(1);
+        this.loadEmails();
+      }
     });
   }
 
@@ -181,6 +225,20 @@ export class ListComponent implements OnInit {
     if (this.filterHasAttachments() !== undefined) filter.hasAttachments = this.filterHasAttachments();
     if (this.filterPriority() !== undefined) filter.priority = this.filterPriority();
     if (this.filterSender()) filter.sender = this.filterSender();
+    if (this.filterRecipient()) filter.recipient = this.filterRecipient();
+    if (this.filterSubject()) filter.subject = this.filterSubject();
+    if (this.filterBody()) filter.body = this.filterBody();
+    if (this.filterDate()) {
+      const date = new Date(this.filterDate());
+      if (!isNaN(date.getTime())) {
+        const start = new Date(date);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(date);
+        end.setHours(23, 59, 59, 999);
+        filter.dateFrom = start;
+        filter.dateTo = end;
+      }
+    }
 
     return filter;
   }
@@ -257,15 +315,29 @@ export class ListComponent implements OnInit {
    * Toggle filters panel
    */
   toggleFilters() {
-    this.showFilters.update(v => !v);
+    // toggle via query params so header and route stay in sync
+    const current = this.route.snapshot.queryParamMap.get('filters') === '1';
+    this.router.navigate([], { relativeTo: this.route, queryParams: { filters: current ? null : '1' }, queryParamsHandling: 'merge' });
   }
 
   /**
    * Apply filters
    */
   applyFilters() {
+    // reflect current filters in query params so they are shareable and kept in sync
+    const qp: any = {};
+    qp['filters'] = '1';
+    qp['unread'] = this.filterUnread() === true ? '1' : null;
+    qp['starred'] = this.filterStarred() === true ? '1' : null;
+    qp['attachments'] = this.filterHasAttachments() === true ? '1' : null;
+    qp['priority'] = this.filterPriority() !== undefined ? this.filterPriority() : null;
+    qp['sender'] = this.filterSender() || null;
+    qp['recipient'] = this.filterRecipient() || null;
+    qp['subject'] = this.filterSubject() || null;
+    qp['body'] = this.filterBody() || null;
+    qp['date'] = this.filterDate() || null;
     this.currentPage.set(1);
-    this.loadEmails();
+    this.router.navigate([], { relativeTo: this.route, queryParams: qp, queryParamsHandling: 'merge' });
   }
 
   /**
@@ -277,8 +349,14 @@ export class ListComponent implements OnInit {
     this.filterHasAttachments.set(undefined);
     this.filterPriority.set(undefined);
     this.filterSender.set('');
+    this.filterRecipient.set('');
+    this.filterSubject.set('');
+    this.filterBody.set('');
+    this.filterDate.set('');
     this.currentPage.set(1);
-    this.loadEmails();
+    // remove filter-related query params
+    const qp: any = { filters: null, unread: null, starred: null, attachments: null, priority: null, sender: null, recipient: null, subject: null, body: null, date: null };
+    this.router.navigate([], { relativeTo: this.route, queryParams: qp, queryParamsHandling: 'merge' });
   }
 
   /**

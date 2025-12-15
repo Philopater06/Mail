@@ -1,85 +1,41 @@
 <div class="email-list-container">
-  <!-- Toolbar -->
-  <div class="toolbar">
-    <div class="toolbar-left">
-      <label class="checkbox-container">
-        <input 
-          type="checkbox" 
-          [checked]="selectAll()"
-          (change)="toggleSelectAll()" />
-      </label>
-
-      @if (showBulkActions()) {
-        <div class="bulk-actions">
-          <button class="icon-btn" (click)="bulkMarkAsRead()" title="Mark as read">📧</button>
-          <button class="icon-btn" (click)="bulkMarkAsUnread()" title="Mark as unread">📩</button>
-          <button class="icon-btn" (click)="bulkStar()" title="Star">⭐</button>
-          <button class="icon-btn" (click)="bulkDelete()" title="Delete">🗑️</button>
-        </div>
-      } @else {
-        <button class="icon-btn" (click)="refresh()" [disabled]="refreshing()" title="Refresh">
-          @if (refreshing()) {
-            <span class="spinner">↻</span>
-          } @else {
-            <span>↻</span>
-          }
-        </button>
-      }
-    </div>
-
-    <div class="toolbar-right">
-      <!-- Search -->
-      <div class="search-box">
-        <input 
-          type="text" 
-          placeholder="Search emails..."
-          [value]="searchQuery()"
-          (input)="searchQuery.set($any($event.target).value)"
-          (keyup.enter)="search()"
-          class="search-input" />
-        @if (isSearching()) {
-          <button class="icon-btn small" (click)="clearSearch()" title="Clear search">✕</button>
-        } @else {
-          <button class="icon-btn small" (click)="search()" title="Search">🔍</button>
-        }
-      </div>
-
-      <!-- Sort -->
-      <div class="sort-dropdown">
-        <select (change)="changeSort($any($event.target).value)" class="sort-select">
-          <option [value]="SortField.DATE">Date</option>
-          <option [value]="SortField.SENDER">Sender</option>
-          <option [value]="SortField.SUBJECT">Subject</option>
-          <option [value]="SortField.PRIORITY">Priority</option>
-          <option [value]="SortField.SIZE">Size</option>
-        </select>
-      </div>
-
-      <!-- Filter Toggle -->
-      <button class="icon-btn" (click)="toggleFilters()" title="Filters">
-        🔽
-      </button>
-    </div>
-  </div>
+  <!-- (Removed toolbar: search/sort/bulk actions) -->
 
   <!-- Filters Panel -->
   @if (showFilters()) {
     <div class="filters-panel">
       <div class="filter-group">
-        <label>
+        <div class="filter-field">
+          <label>Sender</label>
           <input 
-            type="checkbox" 
-            [checked]="filterUnread() === true"
-            (change)="filterUnread.set(filterUnread() === true ? undefined : true)" />
-          Unread only
-        </label>
-        <label>
-          <input 
-            type="checkbox" 
-            [checked]="filterStarred() === true"
-            (change)="filterStarred.set(filterStarred() === true ? undefined : true)" />
-          Starred only
-        </label>
+            type="text" 
+            placeholder="Filter by sender"
+            [value]="filterSender()"
+            (input)="filterSender.set($any($event.target).value)"
+            class="filter-input" />
+        </div>
+        <div class="filter-field">
+          <label>Receiver</label>
+          <input
+            type="text"
+            placeholder="Filter by recipient"
+            [value]="filterRecipient()"
+            (input)="filterRecipient.set($any($event.target).value)"
+            class="filter-input" />
+        </div>
+        <div class="filter-field">
+          <label>Priority</label>
+          <select 
+            [value]="filterPriority() || ''"
+            (change)="filterPriority.set($any($event.target).value ? +$any($event.target).value : undefined)"
+            class="filter-select">
+            <option value="">All</option>
+            <option [value]="EmailPriority.LOW">Low (1)</option>
+            <option [value]="EmailPriority.NORMAL">Normal (2)</option>
+            <option [value]="EmailPriority.HIGH">High (3)</option>
+            <option [value]="EmailPriority.URGENT">Urgent (4)</option>
+          </select>
+        </div>
         <label>
           <input 
             type="checkbox" 
@@ -90,27 +46,35 @@
       </div>
 
       <div class="filter-group">
-        <label>Sender:</label>
-        <input 
-          type="text" 
-          placeholder="Filter by sender"
-          [value]="filterSender()"
-          (input)="filterSender.set($any($event.target).value)"
-          class="filter-input" />
-      </div>
-
-      <div class="filter-group">
-        <label>Priority:</label>
-        <select 
-          [value]="filterPriority() || ''"
-          (change)="filterPriority.set($any($event.target).value ? +$any($event.target).value : undefined)"
-          class="filter-select">
-          <option value="">All</option>
-          <option [value]="EmailPriority.URGENT">Urgent</option>
-          <option [value]="EmailPriority.HIGH">High</option>
-          <option [value]="EmailPriority.NORMAL">Normal</option>
-          <option [value]="EmailPriority.LOW">Low</option>
-        </select>
+        <div class="filter-field">
+          <label>Subject</label>
+          <input
+            type="text"
+            placeholder="Filter by subject"
+            [value]="filterSubject()"
+            (input)="filterSubject.set($any($event.target).value)"
+            class="filter-input" />
+        </div>
+        <div class="filter-field">
+          <label>Body</label>
+          <input
+            type="text"
+            placeholder="Filter by body content"
+            [value]="filterBody()"
+            (input)="filterBody.set($any($event.target).value)"
+            class="filter-input" />
+        </div>
+        <div class="filter-field">
+          <label>Date</label>
+          <input type="date" [value]="filterDate()" (change)="filterDate.set($any($event.target).value)" class="filter-input" />
+        </div>
+        <label>
+          <input 
+            type="checkbox" 
+            [checked]="filterUnread() === true"
+            (change)="filterUnread.set(filterUnread() === true ? undefined : true)" />
+          Unread only
+        </label>
       </div>
 
       <div class="filter-actions">
@@ -148,17 +112,7 @@
               (change)="toggleEmailSelection(email.id)" />
           </label>
 
-          <button 
-            class="star-btn"
-            [class.starred]="email.isStarred"
-            (click)="toggleStar(email.id, $event)"
-            title="Star">
-            @if (email.isStarred) {
-              <span>⭐</span>
-            } @else {
-              <span>☆</span>
-            }
-          </button>
+          
 
           <div class="email-sender">{{ email.sender }}</div>
 

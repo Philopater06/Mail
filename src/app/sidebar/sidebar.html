@@ -1,18 +1,10 @@
-<nav class="sidebar" [class.collapsed]="isCollapsed()">
-  <!-- Collapse Toggle -->
-  <button class="collapse-toggle" (click)="toggleCollapse()" title="Toggle sidebar">
-    @if (isCollapsed()) {
-      <span>☰</span>
-    } @else {
-      <span>«</span>
-    }
-  </button>
+<nav class="sidebar" [class.collapsed]="sidebarService.isCollapsed()">
 
   <!-- Compose Button -->
   <div class="compose-container">
     <button class="compose-button" (click)="composeService.open()">
       <span class="compose-icon">✏️</span>
-      @if (!isCollapsed()) {
+      @if (!sidebarService.isCollapsed()) {
         <span class="compose-text">Compose</span>
       }
     </button>
@@ -27,17 +19,17 @@
         (click)="navigateToFolder(folder.id)"
         [title]="folder.name">
         <span class="nav-icon">{{ folder.icon }}</span>
-        @if (!isCollapsed()) {
+        @if (!sidebarService.isCollapsed()) {
           <span class="nav-text">{{ folder.name }}</span>
-          @if (folder.unreadCount > 0) {
-            <span class="unread-badge">{{ folder.unreadCount }}</span>
+          @if (folder.emailCount > 0) {
+            <span class="unread-badge">{{ folder.emailCount }}</span>
           }
         }
       </li>
     }
   </ul>
 
-  @if (!isCollapsed()) {
+    @if (!sidebarService.isCollapsed()) {
     <!-- User Folders Section -->
     <div class="folders-section">
       <div class="section-header">
@@ -59,8 +51,8 @@
               (click)="navigateToFolder(folder.id)">
               <span class="nav-icon">{{ folder.icon }}</span>
               <span class="nav-text">{{ folder.name }}</span>
-              @if (folder.unreadCount > 0) {
-                <span class="unread-badge">{{ folder.unreadCount }}</span>
+              @if (folder.emailCount > 0) {
+                <span class="unread-badge">{{ folder.emailCount }}</span>
               }
               <button 
                 class="delete-btn"
@@ -79,7 +71,7 @@
     </div>
 
     <!-- New Folder Dialog -->
-    @if (showNewFolderDialog()) {
+      @if (showNewFolderDialog()) {
       <div class="folder-dialog">
         <div class="dialog-content">
           <h4>Create New Folder</h4>
@@ -103,13 +95,5 @@
     }
   }
 
-  <!-- Storage Info (Optional) -->
-  @if (!isCollapsed()) {
-    <div class="storage-info">
-      <div class="storage-bar">
-        <div class="storage-used" style="width: 35%"></div>
-      </div>
-      <p class="storage-text">3.5 GB of 10 GB used</p>
-    </div>
-  }
+  
 </nav>

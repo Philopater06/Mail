@@ -5,31 +5,7 @@
   background: white;
 }
 
-/* Toolbar */
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  border-bottom: 2px solid #e0e0e0;
-  background: #f8f9fa;
-  min-height: 56px;
-}
-
-.toolbar-left,
-.toolbar-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.bulk-actions {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  padding-left: 12px;
-  border-left: 1px solid #dadce0;
-}
+/* (Removed toolbar styles — toolbar markup removed from template) */
 
 .checkbox-container {
   display: flex;
@@ -87,47 +63,9 @@
   font-size: 48px;
 }
 
-/* Search */
-.search-box {
-  display: flex;
-  align-items: center;
-  background: white;
-  border: 1px solid #dadce0;
-  border-radius: 24px;
-  padding: 4px 12px;
-  gap: 4px;
-  min-width: 300px;
-}
+/* (Removed search box styles — toolbar removed) */
 
-.search-input {
-  flex: 1;
-  border: none;
-  outline: none;
-  padding: 6px 4px;
-  font-size: 14px;
-  font-family: inherit;
-}
-
-/* Sort */
-.sort-dropdown {
-  display: flex;
-  align-items: center;
-}
-
-.sort-select {
-  padding: 8px 12px;
-  border: 1px solid #dadce0;
-  border-radius: 6px;
-  font-size: 14px;
-  outline: none;
-  cursor: pointer;
-  background: white;
-  font-family: inherit;
-}
-
-.sort-select:focus {
-  border-color: #667eea;
-}
+/* (Removed sort dropdown styles — toolbar removed) */
 
 /* Filters Panel */
 .filters-panel {
@@ -156,6 +94,13 @@
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
 }
 
 .filter-group label {
@@ -425,14 +370,7 @@
 
 /* Responsive */
 @media (max-width: 768px) {
-  .toolbar {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .search-box {
-    min-width: 200px;
-  }
+  /* (Toolbar responsiveness removed) */
 
   .email-sender {
     min-width: 120px;
@@ -459,12 +397,5 @@
     padding: 8px 12px;
   }
 
-  .toolbar-left,
-  .toolbar-right {
-    gap: 4px;
-  }
-
-  .search-box {
-    min-width: 150px;
-  }
+  /* (Toolbar responsiveness removed) */
 }

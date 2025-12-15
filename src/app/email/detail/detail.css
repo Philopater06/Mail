@@ -15,60 +15,6 @@
   overflow: hidden;
 }
 
-/* Header */
-.email-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 24px;
-  border-bottom: 1px solid #e0e0e0;
-  background: #f8f9fa;
-}
-
-.back-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 8px 16px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #5f6368;
-  transition: all 0.2s ease;
-  font-family: inherit;
-}
-
-.back-btn:hover {
-  background: #e8eaed;
-  color: #667eea;
-}
-
-.email-actions {
-  display: flex;
-  gap: 4px;
-}
-
-.icon-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 8px;
-  border-radius: 50%;
-  font-size: 18px;
-  color: #5f6368;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-}
-
-.icon-btn:hover {
-  background: #f1f3f4;
-  color: #667eea;
-}
-
 /* Subject */
 .email-subject {
   padding: 24px 24px 16px 24px;

@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { Observable, of, delay, map } from 'rxjs';
+import { Observable, of, delay, map, Subject } from 'rxjs';
 import { 
   Email, 
   EmailListItem, 
@@ -31,6 +31,8 @@ export class EmailService {
   
   // Mock data for development
   private mockEmails = signal<Email[]>(this.generateMockEmails());
+  private emailsChanged = new Subject<Email[]>();
+  public readonly emailsChanged$ = this.emailsChanged.asObservable();
   private mockDrafts = signal<DraftEmail[]>([]);
 
   /**
@@ -71,6 +73,30 @@ export class EmailService {
     // Mock implementation
     const email = this.mockEmails().find(e => e.id === id);
     return of(email).pipe(delay(200));
+  }
+
+  /**
+   * Compute folder counts from the current mock emails
+   * Returns a map of folderId -> { emailCount, unreadCount }
+   */
+  computeFolderCounts(): Record<string, { emailCount: number; unreadCount: number }> {
+    const counts: Record<string, { emailCount: number; unreadCount: number }> = {};
+    const emails = this.mockEmails();
+
+    for (const e of emails) {
+      // ignore deleted emails
+      if (e.isDeleted) continue;
+
+      // Folder-specific count (inbox, sent, drafts, trash, spam)
+      const fid = e.folderId;
+      if (!counts[fid]) counts[fid] = { emailCount: 0, unreadCount: 0 };
+      counts[fid].emailCount += 1;
+      if (!e.isRead) counts[fid].unreadCount += 1;
+
+      // Removed starred aggregate folder
+    }
+
+    return counts;
   }
 
   /**
@@ -201,6 +227,7 @@ export class EmailService {
     this.mockEmails.update(emails => 
       emails.map(e => emailIds.includes(e.id) ? { ...e, isRead } : e)
     );
+    this.emailsChanged.next(this.mockEmails());
     return of(void 0).pipe(delay(200));
   }
 
@@ -218,6 +245,7 @@ export class EmailService {
     this.mockEmails.update(emails => 
       emails.map(e => emailIds.includes(e.id) ? { ...e, isStarred } : e)
     );
+    this.emailsChanged.next(this.mockEmails());
     return of(void 0).pipe(delay(200));
   }
 
@@ -235,6 +263,7 @@ export class EmailService {
     this.mockEmails.update(emails => 
       emails.map(e => emailIds.includes(e.id) ? { ...e, folderId: targetFolderId } : e)
     );
+    this.emailsChanged.next(this.mockEmails());
     return of(void 0).pipe(delay(200));
   }
 
@@ -255,6 +284,7 @@ export class EmailService {
         : e
       )
     );
+    this.emailsChanged.next(this.mockEmails());
     return of(void 0).pipe(delay(200));
   }
 
@@ -270,6 +300,7 @@ export class EmailService {
     // return this.http.delete<void>(`${this.API_URL}/emails/permanent`, { body: { emailIds } });
 
     this.mockEmails.update(emails => emails.filter(e => !emailIds.includes(e.id)));
+    this.emailsChanged.next(this.mockEmails());
     return of(void 0).pipe(delay(200));
   }
 
@@ -380,7 +411,7 @@ export class EmailService {
     // Mock implementation - sort by priority
     const prioritySorted = [...this.mockEmails()]
       .filter(e => e.folderId === 'inbox' && !e.isDeleted)
-      .sort((a, b) => a.priority - b.priority);
+      .sort((a, b) => b.priority - a.priority);
 
     return of(this.paginateEmails(prioritySorted, pagination)).pipe(delay(300));
   }
@@ -429,7 +460,14 @@ export class EmailService {
     sort?: SortOptions,
     filter?: FilterOptions
   ): PaginatedResponse<EmailListItem> {
-    let emails = this.mockEmails().filter(e => e.folderId === folderId && !e.isDeleted);
+    let emails = this.mockEmails().filter(e => !e.isDeleted);
+
+    // Special handling for starred pseudo-folder
+    if (folderId === 'starred') {
+      emails = emails.filter(e => e.isStarred === true);
+    } else {
+      emails = emails.filter(e => e.folderId === folderId);
+    }
 
     // Apply filters
     if (filter) {
@@ -438,6 +476,24 @@ export class EmailService {
       if (filter.hasAttachments) emails = emails.filter(e => e.attachments.length > 0);
       if (filter.priority) emails = emails.filter(e => e.priority === filter.priority);
       if (filter.sender) emails = emails.filter(e => e.sender.toLowerCase().includes(filter.sender!.toLowerCase()));
+      if ((filter as any).recipient) {
+        const recipientFilter = (filter as any).recipient.toLowerCase();
+        emails = emails.filter(e => e.recipients.some(r => r.toLowerCase().includes(recipientFilter)));
+      }
+      if (filter.subject) {
+        const subjectFilter = filter.subject.toLowerCase();
+        emails = emails.filter(e => e.subject.toLowerCase().includes(subjectFilter));
+      }
+      if (filter.body) {
+        const bodyFilter = filter.body.toLowerCase();
+        emails = emails.filter(e => e.body.toLowerCase().includes(bodyFilter));
+      }
+      if (filter.dateFrom) {
+        emails = emails.filter(e => e.timestamp >= filter.dateFrom!);
+      }
+      if (filter.dateTo) {
+        emails = emails.filter(e => e.timestamp <= filter.dateTo!);
+      }
     }
 
     // Apply sorting

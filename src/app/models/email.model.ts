@@ -2,10 +2,10 @@
  * Email priority levels for priority queue implementation
  */
 export enum EmailPriority {
-  URGENT = 1,
-  HIGH = 2,
-  NORMAL = 3,
-  LOW = 4
+  LOW = 1,
+  NORMAL = 2,
+  HIGH = 3,
+  URGENT = 4
 }
 
 /**
@@ -139,7 +139,9 @@ export interface FilterOptions {
   hasAttachments?: boolean;
   priority?: EmailPriority;
   sender?: string;
+  recipient?: string;
   subject?: string;
+  body?: string;
   dateFrom?: Date;
   dateTo?: Date;
 }
