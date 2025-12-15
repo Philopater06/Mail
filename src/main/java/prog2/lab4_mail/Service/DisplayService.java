@@ -130,7 +130,7 @@ public class DisplayService {
 
     public ResponseEntity<?> paginateByFilter(Long userId, String type, MailFilterDto filters, int page) {
         List<Mail> mails = filterAndSort(userId, type, filters);
-        int sz = 5;
+        int sz = 10;
         int startIndex=sz*(page-1);
         int endIndex = Math.min(mails.size(),startIndex+sz);
         List<Mail> paginatedMails = mails.subList(startIndex,endIndex);
@@ -141,7 +141,7 @@ public class DisplayService {
 
     public  ResponseEntity<?> paginateBySearch(Long userId,String type, String word, SortStrategyDto sorting,int page) {
         List<Mail> mails = searchAndSort(userId,type,word,sorting);
-        int sz=5;
+        int sz=10;
         int startIndex=sz*(page-1);
         int endIndex=Math.min(startIndex+sz,mails.size());
         List<Mail> paginatedMails = mails.subList(startIndex,endIndex);
