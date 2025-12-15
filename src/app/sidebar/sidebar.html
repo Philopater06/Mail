@@ -10,26 +10,66 @@
     </button>
   </div>
 
-  <!-- System Folders -->
-  <ul class="nav-list">
-    @for (folder of systemFolders(); track folder.id) {
-      <li 
-        class="nav-item" 
-        [class.active]="isActive(folder.id)"
-        (click)="navigateToFolder(folder.id)"
-        [title]="folder.name">
-        <span class="nav-icon">{{ folder.icon }}</span>
-        @if (!sidebarService.isCollapsed()) {
-          <span class="nav-text">{{ folder.name }}</span>
-          @if (folder.emailCount > 0) {
-            <span class="unread-badge">{{ folder.emailCount }}</span>
-          }
+  @if (!sidebarService.isCollapsed()) {
+    <!-- Inbox Section -->
+    <div class="folders-section">
+      <div class="section-header">
+        <span class="section-title">Inbox</span>
+      </div>
+      <ul class="nav-list">
+        @for (folder of systemFolders(); track folder.id) {
+          <li 
+            class="nav-item" 
+            [class.active]="isActive(folder.id)"
+            (click)="navigateToFolder(folder.id)"
+            [title]="folder.name">
+            <span class="nav-icon">{{ folder.icon }}</span>
+            <span class="nav-text">{{ folder.name }}</span>
+            @if (folder.emailCount > 0) {
+              <span class="unread-badge">{{ folder.emailCount }}</span>
+            }
+          </li>
         }
-      </li>
-    }
-  </ul>
+      </ul>
+    </div>
 
-    @if (!sidebarService.isCollapsed()) {
+    <!-- Contacts Section -->
+    <div class="folders-section">
+      <div class="section-header">
+        <span class="section-title">Contacts</span>
+        <button 
+          class="icon-btn" 
+          (click)="showCreateContact()"
+          title="Add new contact">
+          +
+        </button>
+      </div>
+
+      @if (contacts().length > 0) {
+        <ul class="nav-list">
+          @for (contact of contacts(); track contact.id) {
+            <li 
+              class="nav-item user-folder" 
+              [class.active]="isContactActive(contact.id)"
+              (click)="navigateToContact(contact.id)">
+              <span class="nav-icon">👤</span>
+              <span class="nav-text">{{ contact.name }}</span>
+              <button 
+                class="delete-btn"
+                (click)="deleteContact(contact.id, $event)"
+                title="Delete contact">
+                ×
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="empty-state">
+          <p>No contacts yet</p>
+        </div>
+      }
+    </div>
+
     <!-- User Folders Section -->
     <div class="folders-section">
       <div class="section-header">
@@ -88,6 +128,38 @@
             </button>
             <button class="btn btn-primary" (click)="createFolder()">
               Create
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- New Contact Dialog -->
+    @if (showNewContactDialog()) {
+      <div class="folder-dialog">
+        <div class="dialog-content">
+          <h4>Add New Contact</h4>
+          <input 
+            type="text" 
+            [value]="newContactName()"
+            (input)="newContactName.set($any($event.target).value)"
+            placeholder="Contact name"
+            class="folder-input"
+            (keyup.enter)="createContact()" />
+          <input 
+            type="email" 
+            [value]="newContactEmail()"
+            (input)="newContactEmail.set($any($event.target).value)"
+            placeholder="Email address"
+            class="folder-input"
+            style="margin-top: 8px;"
+            (keyup.enter)="createContact()" />
+          <div class="dialog-actions">
+            <button class="btn btn-secondary" (click)="cancelCreateContact()">
+              Cancel
+            </button>
+            <button class="btn btn-primary" (click)="createContact()">
+              Add
             </button>
           </div>
         </div>

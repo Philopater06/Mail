@@ -3,9 +3,11 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { ComposeService } from '../compose.service';
 import { FolderService } from '../services/folder.service';
+import { ContactService } from '../services/contact.service';
 import { SidebarService } from './sidebar.service';
 import { EmailService } from '../email/email.service';
 import { Folder, SystemFolder, FolderType } from '../models/folder.model';
+import { Contact } from '../models/contact.model';
 
 @Component({
   selector: 'app-sidebar',
@@ -17,6 +19,7 @@ import { Folder, SystemFolder, FolderType } from '../models/folder.model';
 export class SidebarComponent {
   protected readonly composeService = inject(ComposeService);
   protected readonly folderService = inject(FolderService);
+  protected readonly contactService = inject(ContactService);
   protected readonly emailService = inject(EmailService);
   protected readonly sidebarService = inject(SidebarService);
   protected readonly router = inject(Router);
@@ -24,11 +27,18 @@ export class SidebarComponent {
   protected folders = signal<Folder[]>([]);
   protected systemFolders = signal<Folder[]>([]);
   protected userFolders = signal<Folder[]>([]);
-    protected showNewFolderDialog = signal(false);
+  protected showNewFolderDialog = signal(false);
   protected newFolderName = signal('');
+
+  // Contact signals
+  protected contacts = signal<Contact[]>([]);
+  protected showNewContactDialog = signal(false);
+  protected newContactName = signal('');
+  protected newContactEmail = signal('');
 
   constructor() {
     this.loadFolders();
+    this.loadContacts();
   }
 
   /**
@@ -65,6 +75,108 @@ export class SidebarComponent {
    */
   navigateToFolder(folderId: string) {
     this.router.navigate(['/folder', folderId]);
+  }
+
+  /**
+   * Navigate to contacts
+   */
+  navigateToContacts() {
+    this.router.navigate(['/contacts']);
+  }
+
+  /**
+   * Check if contacts route is active
+   */
+  isContactsActive(): boolean {
+    return this.router.url.includes('/contacts');
+  }
+
+  /**
+   * Load all contacts from service
+   */
+  loadContacts() {
+    this.contactService.getAllContacts().subscribe({
+      next: (contacts) => {
+        this.contacts.set(contacts);
+      },
+      error: (err) => console.error('Failed to load contacts', err)
+    });
+  }
+
+  /**
+   * Navigate to specific contact
+   */
+  navigateToContact(contactId: string) {
+    this.router.navigate(['/contacts', contactId]);
+  }
+
+  /**
+   * Check if contact is active
+   */
+  isContactActive(contactId: string): boolean {
+    return this.router.url.includes(`/contacts/${contactId}`);
+  }
+
+  /**
+   * Show new contact dialog
+   */
+  showCreateContact() {
+    this.showNewContactDialog.set(true);
+  }
+
+  /**
+   * Create new contact
+   */
+  createContact() {
+    const name = this.newContactName().trim();
+    const email = this.newContactEmail().trim();
+    if (!name || !email) return;
+
+    this.contactService.createContact({
+      name,
+      emails: [email]
+    }).subscribe({
+      next: () => {
+        this.newContactName.set('');
+        this.newContactEmail.set('');
+        this.showNewContactDialog.set(false);
+        this.loadContacts();
+      },
+      error: (err) => {
+        console.error('Failed to create contact:', err);
+        alert('Failed to create contact');
+      }
+    });
+  }
+
+  /**
+   * Cancel contact creation
+   */
+  cancelCreateContact() {
+    this.showNewContactDialog.set(false);
+    this.newContactName.set('');
+    this.newContactEmail.set('');
+  }
+
+  /**
+   * Delete contact
+   */
+  deleteContact(contactId: string, event: Event) {
+    event.stopPropagation();
+    
+    if (!confirm('Are you sure you want to delete this contact?')) {
+      return;
+    }
+
+    this.contactService.deleteContact(contactId).subscribe({
+      next: () => {
+        this.loadContacts();
+      },
+      error: (err) => {
+        console.error('Failed to delete contact:', err);
+        alert('Failed to delete contact');
+      }
+    });
   }
 
   /**

@@ -17,6 +17,7 @@
 
 .sidebar.collapsed .nav-text,
 .sidebar.collapsed .section-header,
+.sidebar.collapsed .section-label,
 .sidebar.collapsed .folders-section,
 .sidebar.collapsed .storage-info {
   display: none;
@@ -180,6 +181,16 @@
   color: #5f6368;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+}
+
+.section-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5f6368;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 12px 16px 8px 16px;
+  margin-top: 8px;
 }
 
 .icon-btn {

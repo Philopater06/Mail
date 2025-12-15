@@ -157,7 +157,7 @@ export class FolderService {
     return [
       {
         id: SystemFolder.INBOX,
-        name: 'Received',
+        name: 'Inbox',
         type: FolderType.SYSTEM,
         emailCount: 42,
         unreadCount: 12,
