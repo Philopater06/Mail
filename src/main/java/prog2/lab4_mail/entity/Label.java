@@ -14,10 +14,11 @@ public class Label {
     @Column(name = "label_name", nullable = false)
     private String labelName;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
         name = "user_id",
-        referencedColumnName="userId"
+        referencedColumnName="userId",
+        nullable = false
     )
     private User user;
 
@@ -75,7 +76,7 @@ public class Label {
         this.mail = mail;
     }
 
-     public static class Builder {
+     public static class Builder{
 
         private String labelName;
         private User user;

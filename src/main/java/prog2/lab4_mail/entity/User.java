@@ -11,7 +11,6 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class User {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long userId;
@@ -31,10 +30,11 @@ public class User {
     private List<Contact> contacts;
 
     // --- LABELS / FOLDERS ---
-    @OneToMany(mappedBy = "owner")
+    @OneToMany(mappedBy = "user")
     @JsonIgnore
     @ToString.Exclude
     private List<Label> labels;
+
 
     // --- EMAILS ---
     @OneToMany(mappedBy = "sender", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
@@ -53,6 +53,12 @@ public class User {
     @JsonIgnore
     @ToString.Exclude
     private List<TrashItem> trash;
+    
+    //For adding Labels to the User.
+    public User(Long userId) {
+        this.userId = userId;
+    }
+
 
     // =========================================================
     // 1. The toBuilder() method
