@@ -10,10 +10,12 @@ import prog2.lab4_mail.entity.User;
 import prog2.lab4_mail.repository.LabelRepository;
 
 @Service
-@RequiredArgsConstructor
 public class LabelService {
-
     private final LabelRepository labelRepository;
+
+    public LabelService(LabelRepository labelRepository){
+        this.labelRepository = labelRepository;
+    }
 
     public Label createLabel(Long userId, String name) {
 
@@ -21,7 +23,7 @@ public class LabelService {
             throw new IllegalArgumentException("Label already exists");
         }
 
-        Label label = Label.builder()
+        Label label = Label.Builder()
                 .name(name)
                 .type(LabelType.USER)
                 .user(new User(userId))
