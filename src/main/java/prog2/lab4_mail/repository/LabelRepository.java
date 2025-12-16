@@ -4,7 +4,15 @@ import prog2.lab4_mail.entity.Label;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface LabelRepository extends JpaRepository<Label, Long> {
+
+    public List<Label> findByUserId(Long userId);
+
+    public Optional<Label> findByUserIdAndName(Long userId, String name);
+
+    public boolean existsByUserIdAndName(Long userId, String name);
 }
