@@ -162,6 +162,10 @@ public class MailService {
         return new ArrayList<>();
     }
 
+    public Mail getMailById(Long mailId){
+        return mailRepository.findByMailId(mailId);
+    }
+
 
 
 

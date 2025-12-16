@@ -2,6 +2,9 @@ package prog2.lab4_mail.entity;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 public class Label {
     @Id
@@ -18,8 +21,12 @@ public class Label {
     )
     private User user;
 
-    @OneToMany
-    private Mail mail;
+    @OneToMany(
+        mappedBy = "label",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
+    )
+    private List<Mail> mail = new ArrayList<>();
 
     public Label(){
     }
@@ -27,34 +34,72 @@ public class Label {
     public Label(Builder builder){
         this.labelName = builder.labelName;
         this.user = builder.user;
-        this.mail = builder.mail;
+        this.mail = builder.mail;   
     }
 
-    public Long getLabelId(){
-        return this.labelId;
+    public void addMail(Mail mail) {
+        this.mail.add(mail);
+        mail.setLabel(this);
     }
 
-    public static class Builder{
+    public void removeMail(Mail mail) {
+        this.mail.remove(mail);
+        mail.setLabel(null);
+    }
+
+    public Long getLabelId() {
+        return labelId;
+    }
+
+    public String getLabelName() {
+        return labelName;
+    }
+
+    public void setLabelName(String labelName) {
+        this.labelName = labelName;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public List<Mail> getMail() {
+        return mail;
+    }
+
+    public void setMail(List<Mail> mail) {
+        this.mail = mail;
+    }
+
+     public static class Builder {
+
         private String labelName;
         private User user;
-        private Mail  mail;
+        private List<Mail> mail;
 
-        public Builder labelName(String name){
-            this.labelName = name;
+        public Builder() {
+        }
+
+        public Builder labelName(String labelName) {
+            this.labelName = labelName;
             return this;
         }
 
-        public Builder user(User user){
+        public Builder user(User user) {
             this.user = user;
             return this;
         }
 
-        public Builder mail(Mail mail){
+        public Builder mail(List<Mail> mail) {
             this.mail = mail;
             return this;
         }
 
-        public Label build(){
+        public Label build() {
             return new Label(this);
         }
     }
