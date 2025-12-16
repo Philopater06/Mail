@@ -26,7 +26,6 @@ public class Mail {
             name = "sender_id",
             referencedColumnName = "userId"
     )
-    @JsonIgnore
     private User sender;
     private String subject;
     private String body;

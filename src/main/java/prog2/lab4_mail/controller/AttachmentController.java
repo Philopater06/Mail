@@ -8,6 +8,7 @@ import prog2.lab4_mail.Service.MailService;
 
 @RestController
 @RequestMapping("/attachment")
+@CrossOrigin(origins = "http://localhost:4200")
 public class AttachmentController {
 
     @Autowired

@@ -10,6 +10,7 @@ import prog2.lab4_mail.Service.MailService;
 
 @RestController
 @RequestMapping("/display")
+@CrossOrigin(origins = "http://localhost:4200")
 public class DisplayController {
     @Autowired
     private DisplayService displayService;

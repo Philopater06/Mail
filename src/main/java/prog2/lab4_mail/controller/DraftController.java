@@ -12,10 +12,9 @@ import prog2.lab4_mail.Service.MailService;
 import java.util.List;
 
 @RestController
-@RequestMapping("/mail")
+@RequestMapping("/draft")
+@CrossOrigin(origins = "http://localhost:4200")
 public class DraftController {
-    @Autowired
-    MailService mailService;
     @Autowired
     DraftService draftService;
 
