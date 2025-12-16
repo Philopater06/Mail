@@ -8,7 +8,8 @@ import prog2.lab4_mail.DTO.SortStrategyDto;
 import prog2.lab4_mail.Service.DisplayService;
 import prog2.lab4_mail.Service.MailService;
 
-@RestController("/display")
+@RestController
+@RequestMapping("/display")
 public class DisplayController {
     @Autowired
     private DisplayService displayService;

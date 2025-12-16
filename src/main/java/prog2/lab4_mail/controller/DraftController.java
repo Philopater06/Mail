@@ -10,7 +10,9 @@ import prog2.lab4_mail.Service.DraftService;
 import prog2.lab4_mail.Service.MailService;
 
 import java.util.List;
-@RestController("/draft")
+
+@RestController
+@RequestMapping("/mail")
 public class DraftController {
     @Autowired
     MailService mailService;
@@ -18,12 +20,12 @@ public class DraftController {
     DraftService draftService;
 
     @PostMapping(value="/makeDraft/{userId}", consumes = { MediaType.MULTIPART_FORM_DATA_VALUE})
-    public ResponseEntity<?> addDraft(@PathVariable Long userId, @RequestBody MailRequestDto draft, @RequestPart(value = "files", required = false) List<MultipartFile> files) {
+    public ResponseEntity<?> addDraft(@PathVariable Long userId, @RequestPart("draft") MailRequestDto draft, @RequestPart(value = "files", required = false) List<MultipartFile> files) {
         return draftService.addDraft(userId, draft, files);
     }
 
     @PostMapping(value="/editDraft/{userId}", consumes = { MediaType.MULTIPART_FORM_DATA_VALUE})
-    public ResponseEntity<?> editDraft(@PathVariable Long userId, @RequestParam Long id, @RequestBody MailRequestDto draft, @RequestPart(value = "files", required = false) List<MultipartFile> files) {
+    public ResponseEntity<?> editDraft(@PathVariable Long userId, @RequestParam Long id, @RequestPart("draft") MailRequestDto draft, @RequestPart(value = "files", required = false) List<MultipartFile> files) {
         return draftService.editDraft(userId,id,draft,files);
     }
 
