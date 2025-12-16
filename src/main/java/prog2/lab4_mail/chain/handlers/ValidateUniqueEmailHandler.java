@@ -20,8 +20,8 @@ public class ValidateUniqueEmailHandler extends AuthHandler {
 
     @Override
     public boolean handle(UserRequestDto request) {
-        if (!isEmailUnique(request.getEmailAddress())) {
-            request.setAuthenticated(false);
+        if (!isEmailUnique(request.getEmail())) {
+            request.setIsAuthenticated(false);
             request.setErrorMSG("Email is already in use");
             return false;
         }

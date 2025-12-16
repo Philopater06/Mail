@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -12,7 +11,6 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class User {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long userId;
@@ -32,10 +30,11 @@ public class User {
     private List<Contact> contacts;
 
     // --- LABELS / FOLDERS ---
-    @OneToMany(mappedBy = "owner")
+    @OneToMany(mappedBy = "user")
     @JsonIgnore
     @ToString.Exclude
-    private List<Folder> labels;
+    private List<Label> labels;
+
 
     // --- EMAILS ---
     @OneToMany(mappedBy = "sender", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
@@ -54,6 +53,12 @@ public class User {
     @JsonIgnore
     @ToString.Exclude
     private List<TrashItem> trash;
+    
+    //For adding Labels to the User.
+    public User(Long userId) {
+        this.userId = userId;
+    }
+
 
     // =========================================================
     // 1. The toBuilder() method
@@ -98,7 +103,7 @@ public class User {
         private String password;
         private List<TrashItem> trash;
         private List<Contact> contacts;
-        private List<Folder> labels;
+        private List<Label> labels;
         private List<Mail> sentEmails;
         private List<Mail> receivedEmails;
 
@@ -133,7 +138,7 @@ public class User {
             return this;
         }
 
-        public Builder labels(List<Folder> labels) {
+        public Builder labels(List<Label> labels) {
             this.labels = labels;
             return this;
         }

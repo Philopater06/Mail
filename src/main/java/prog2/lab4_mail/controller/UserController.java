@@ -4,8 +4,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import prog2.lab4_mail.DTO.UserRequestDto;
 import prog2.lab4_mail.Service.UserService;
-import prog2.lab4_mail.entity.User;
-import java.util.List;
 
 @RestController()
 @RequestMapping("/user")
@@ -17,22 +15,11 @@ public class UserController {
 
     @PostMapping("/register")
     public  ResponseEntity<?>  addUser(@RequestBody UserRequestDto userDto) {
-        return userService.addUser(userDto);
+        return userService.signUp(userDto);
     }
 
     @PostMapping("/login")
     public  ResponseEntity<?> login(@RequestBody UserRequestDto userDto) {
-        return userService.login(userDto);
+        return userService.Login(userDto);
     }
-
-    @DeleteMapping("/deleteUser")
-    public ResponseEntity<String> delete(@RequestBody Long userId) {
-        return userService.delete(userId);
-    }
-
-    @GetMapping("/getAll")
-    public List<User> getAll() {
-        return userService.getAll();
-    }
-
 }

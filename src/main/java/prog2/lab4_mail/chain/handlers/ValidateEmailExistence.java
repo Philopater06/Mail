@@ -19,8 +19,8 @@ public class ValidateEmailExistence extends AuthHandler {
 
     @Override
     public boolean handle(UserRequestDto request) {
-        if (userRepository.findByEmail((request.getEmailAddress()))!=null){
-            request.setAuthenticated(false);
+        if (userRepository.findByEmail((request.getEmail()))!=null){
+            request.setIsAuthenticated(false);
             request.setErrorMSG("Email does not exist");
             return false;
         }
