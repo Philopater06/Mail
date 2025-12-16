@@ -1,62 +1,62 @@
 <div class="email-list-container">
   
-  <!-- Email List -->
-  <ul class="email-list">
-    <li class="email-item unread">
-      <label class="checkbox-container">
-        <input type="checkbox" />
-      </label>
-      <div class="email-sender">John Doe</div>
-      <div class="email-content">
-        <div class="email-subject-line">
-          <span class="email-subject">Welcome to Mail App</span>
-          <span class="attachment-icon" title="Has attachments">📎</span>
-        </div>
-        <div class="email-preview">Thank you for using our mail application...</div>
-      </div>
-      <span class="priority-badge" title="High Priority">!</span>
-      <div class="email-time">10:30 AM</div>
-    </li>
-    
-    <li class="email-item">
-      <label class="checkbox-container">
-        <input type="checkbox" />
-      </label>
-      <div class="email-sender">Jane Smith</div>
-      <div class="email-content">
-        <div class="email-subject-line">
-          <span class="email-subject">Meeting Tomorrow</span>
-        </div>
-        <div class="email-preview">Don't forget about our meeting scheduled for...</div>
-      </div>
-      <div class="email-time">9:15 AM</div>
-    </li>
-
-    <li class="email-item">
-      <label class="checkbox-container">
-        <input type="checkbox" />
-      </label>
-      <div class="email-sender">Team Updates</div>
-      <div class="email-content">
-        <div class="email-subject-line">
-          <span class="email-subject">Weekly Newsletter</span>
-        </div>
-        <div class="email-preview">Here's what happened this week in our team...</div>
-      </div>
-      <div class="email-time">Yesterday</div>
-    </li>
-  </ul>
-
-  <!-- Pagination -->
   <div class="pagination">
-    <div class="pagination-info">
-      1 - 3 of 42
-    </div>
+    <span class="pagination-info">
+      Showing page {{ currentPage }} of {{ totalPages }} ({{ currentFolder | titlecase }})
+    </span>
+    
     <div class="pagination-controls">
-      <button class="icon-btn" title="Previous page">‹</button>
-      <span class="page-indicator">Page 1 of 14</span>
-      <button class="icon-btn" title="Next page">›</button>
+      <button class="icon-btn small" (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">
+        ‹
+      </button>
+      <span class="page-indicator">{{ currentPage }} / {{ totalPages }}</span>
+      <button class="icon-btn small" (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">
+        ›
+      </button>
     </div>
   </div>
+
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner large">↻</div>
+    <p>Loading emails...</p>
+  </div>
+
+  <div *ngIf="!isLoading && emailList.length === 0" class="empty-state">
+    <div class="empty-icon">📭</div>
+    <h3>No emails found</h3>
+    <p>Your {{ currentFolder }} folder is empty.</p>
+  </div>
+
+  <ul class="email-list" *ngIf="!isLoading && emailList.length > 0">
+    <li *ngFor="let mail of emailList" class="email-item" [class.unread]="!mail.isDraft">
+      
+      <label class="checkbox-container" (click)="$event.stopPropagation()">
+        <input type="checkbox">
+      </label>
+
+      <button class="star-btn" (click)="$event.stopPropagation()">☆</button>
+
+      <span class="email-sender">
+        {{ getDisplayUser(mail) }}
+      </span>
+
+      <div class="email-content">
+        <div class="email-subject-line">
+          <span class="email-subject">{{ mail.subject }}</span>
+          <span *ngIf="mail.attachments && mail.attachments.length > 0" class="attachment-icon">📎</span>
+        </div>
+        <span class="email-preview">{{ mail.body }}</span>
+      </div>
+
+      <div class="priority-badge" [ngStyle]="getPriorityStyle(mail.priority)">
+        {{ mail.priority }}
+      </div>
+
+      <span class="email-time">
+        {{ mail.createdDate | date:'shortDate' }}
+      </span>
+
+    </li>
+  </ul>
 
 </div>

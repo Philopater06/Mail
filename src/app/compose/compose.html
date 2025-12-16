@@ -9,46 +9,53 @@
       <button class="icon-btn" title="Close" (click)="close()">×</button>
     </div>
   </div>
-  
-  <div class="compose-body">
-    <!-- Recipients -->
-    <div class="field-row">
-      <label>To:</label>
-      <input type="text" placeholder="Recipients (comma separated)" class="field-input" />
-      <div class="field-actions">
-        <button class="link-btn">Cc</button>
-        <button class="link-btn">Bcc</button>
+
+  <form [formGroup]="composeForm" (ngSubmit)="saveDraft()" style="display: flex; flex-direction: column; height: 100%;">
+    
+    <div class="compose-body">
+      <div class="field-row">
+        <label>To:</label>
+        <input type="text" formControlName="receiverEmails" placeholder="Recipients (comma separated)" class="field-input" />
+        <div class="field-actions">
+          <button type="button" class="link-btn">Cc</button>
+          <button type="button" class="link-btn">Bcc</button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label>Subject:</label>
+        <input type="text" formControlName="subject" placeholder="Subject" class="field-input" />
+      </div>
+
+      <div class="field-row">
+        <label>Priority:</label>
+        <select class="field-select" formControlName="priority">
+          <option [ngValue]="1">Low</option>
+          <option [ngValue]="2">Normal</option>
+          <option [ngValue]="3">High</option>
+          <option [ngValue]="4">Urgent</option>
+        </select>
+      </div>
+
+      <div class="field-row body-row">
+        <textarea formControlName="body" placeholder="Write your message..." class="body-textarea"></textarea>
       </div>
     </div>
 
-    <!-- Subject -->
-    <div class="field-row">
-      <label>Subject:</label>
-      <input type="text" placeholder="Subject" class="field-input" />
+    <div class="compose-footer">
+      <button type="submit" class="btn btn-primary">Send</button>
+      
+      <button type="button" class="btn btn-secondary" (click)="saveDraft()">Save Draft</button>
+      <button type="button" class="btn btn-secondary" (click)="close()">Discard</button>
+      
+      <input type="file" multiple #fileUpload style="display: none;" (change)="onFileSelected($event)">
+      
+      <button type="button" class="btn-icon" title="Attach file" (click)="fileUpload.click()">📎</button>
+      
+      <span *ngIf="selectedFiles.length > 0" style="font-size: 0.8rem; margin-left: 5px;">
+        {{ selectedFiles.length }} file(s)
+      </span>
     </div>
 
-    <!-- Priority -->
-    <div class="field-row">
-      <label>Priority:</label>
-      <select class="field-select">
-        <option>Low</option>
-        <option selected>Normal</option>
-        <option>High</option>
-        <option>Urgent</option>
-      </select>
-    </div>
-
-    <!-- Body -->
-    <div class="field-row body-row">
-      <textarea placeholder="Write your message..." class="body-textarea"></textarea>
-    </div>
-  </div>
-
-  <div class="compose-footer">
-    <button class="btn btn-primary">Send</button>
-    <button class="btn btn-secondary">Save Draft</button>
-    <button class="btn btn-secondary" (click)="close()">Discard</button>
-    <button class="btn-icon" title="Attach file">📎</button>
-  </div>
-</div>
+  </form> </div>
 }

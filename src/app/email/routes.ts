@@ -5,28 +5,13 @@ import { DraftsComponent } from './drafts/drafts';
 
 export const EMAIL_ROUTES: Routes = [
   {
-    path: '',
-    redirectTo: 'inbox',
-    pathMatch: 'full'
-  },
-  {
-    path: 'inbox',
+    // This matches 'folder/inbox', 'folder/sent', 'folder/trash'
+    path: 'folder/:mailbox', 
     component: ListComponent
   },
   {
-    path: 'folder/:folderId',
-    component: ListComponent
-  },
-  {
-    path: 'folder/:folderId/:mode',
-    component: ListComponent
-  },
-  {
-    path: 'email/:id',
+    // This matches clicking on a specific email
+    path: 'message/:id',
     component: DetailComponent
-  },
-  {
-    path: 'drafts',
-    component: DraftsComponent
   }
 ];
