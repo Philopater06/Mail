@@ -1,61 +1,90 @@
 package prog2.lab4_mail.Service;
 
-import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import jakarta.transaction.Transactional;
+import java.nio.file.AccessDeniedException;
+
+import prog2.lab4_mail.DTO.LabelRequestDto;
 import prog2.lab4_mail.entity.Label;
 import prog2.lab4_mail.entity.Mail;
 import prog2.lab4_mail.entity.User;
 import prog2.lab4_mail.repository.LabelRepository;
 
 @Service
-@RequiredArgsConstructor
 public class LabelService {
 
     private final LabelRepository labelRepository;
 
-    public Label createLabel(Long userId, String name) {
+    public LabelService(LabelRepository labelRepository) {
+        this.labelRepository = labelRepository;
+    }
 
-        if (labelRepository.existsByUserIdAndName(userId, name)) {
-            throw new IllegalArgumentException("Label already exists");
+    public ResponseEntity<?> createLabel(LabelRequestDto request) {
+
+        if (labelRepository.existsByUserIdAndName(request.getUserId(), request.getName())) {
+            request.setIsAuthenticated(false);
+            request.setErrorMSG("Label already exists");
+            return ResponseEntity.badRequest().body(request);
         }
 
-        Label label = Label.builder()
-                .name(name)
-                .type(LabelType.USER)
-                .user(new User(userId))
+        Label label = new Label.Builder()
+                .labelName(request.getName())
+                .user(new User(request.getUserId()))
                 .build();
 
-        return labelRepository.save(label);
+        Label saved = labelRepository.save(label);
+
+        request.setIsAuthenticated(true);
+        return ResponseEntity.ok(saved);
     }
 
-    public Label getLabel(Long userId, String name) {
-        return labelRepository
-                .findByUserIdAndName(userId, name)
-                .orElseThrow(() -> new NotFoundException("Label not found"));
-    }
+    public ResponseEntity<?> getLabel(LabelRequestDto request) {
 
-    @Transactional
-    public void deleteLabel(Long userId, Long labelId) {
+        Label label = labelRepository
+                .findByUserIdAndName(request.getUserId(), request.getName())
+                .orElse(null);
 
-        Label label = labelRepository.findById(labelId)
-                .orElseThrow(() -> new NotFoundException("Label not found"));
-
-        if (!label.getUser().getId().equals(userId)) {
-            throw new AccessDeniedException("Not your label");
+        if (label == null) {
+            request.setIsAuthenticated(false);
+            request.setErrorMSG("Label not found");
+            return ResponseEntity.badRequest().body(request);
         }
 
-        label.getMails().clear(); // join table cleanup
-        labelRepository.delete(label);
+        request.setIsAuthenticated(true);
+        return ResponseEntity.ok(label);
     }
 
     @Transactional
-    public void addMailToLabel(Long labelId, Mail mail) {
+    public ResponseEntity<?> deleteLabel(Long userId, Long labelId) {
 
-        Label label = labelRepository.findById(labelId)
-                .orElseThrow(() -> new NotFoundException("Label not found"));
+        Label label = labelRepository.findById(labelId).orElse(null);
+
+        if (label == null) {
+            return ResponseEntity.badRequest().body("Label not found");
+        }
+
+        if (!label.getUser().getUserId().equals(userId)) {
+            return ResponseEntity.status(403).body("Not your label");
+        }
+
+        label.getMail().clear();
+        labelRepository.delete(label);
+
+        return ResponseEntity.ok("Label deleted successfully");
+    }
+
+    @Transactional
+    public ResponseEntity<?> addMailToLabel(Long labelId, Mail mail) {
+
+        Label label = labelRepository.findById(labelId).orElse(null);
+
+        if (label == null) {
+            return ResponseEntity.badRequest().body("Label not found");
+        }
 
         label.addMail(mail);
+        return ResponseEntity.ok("Mail added to label");
     }
 }
