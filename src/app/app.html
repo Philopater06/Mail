@@ -6,7 +6,7 @@
   <main class="content" [class.login-content]="isLoginPage()">
     <router-outlet></router-outlet>
   </main>
-  @if (composeService.isComposeOpen()) {
-    <app-compose />
-  }
 </div>
+
+<!-- Compose Modal (global) -->
+<app-compose></app-compose>

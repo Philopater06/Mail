@@ -1,176 +1,62 @@
 <div class="email-list-container">
-  <!-- (Removed toolbar: search/sort/bulk actions) -->
-
-  <!-- Filters Panel -->
-  @if (showFilters()) {
-    <div class="filters-panel">
-      <div class="filter-group">
-        <div class="filter-field">
-          <label>Sender</label>
-          <input 
-            type="text" 
-            placeholder="Filter by sender"
-            [value]="filterSender()"
-            (input)="filterSender.set($any($event.target).value)"
-            class="filter-input" />
-        </div>
-        <div class="filter-field">
-          <label>Receiver</label>
-          <input
-            type="text"
-            placeholder="Filter by recipient"
-            [value]="filterRecipient()"
-            (input)="filterRecipient.set($any($event.target).value)"
-            class="filter-input" />
-        </div>
-        <div class="filter-field">
-          <label>Priority</label>
-          <select 
-            [value]="filterPriority() || ''"
-            (change)="filterPriority.set($any($event.target).value ? +$any($event.target).value : undefined)"
-            class="filter-select">
-            <option value="">All</option>
-            <option [value]="EmailPriority.LOW">Low (1)</option>
-            <option [value]="EmailPriority.NORMAL">Normal (2)</option>
-            <option [value]="EmailPriority.HIGH">High (3)</option>
-            <option [value]="EmailPriority.URGENT">Urgent (4)</option>
-          </select>
-        </div>
-        <label>
-          <input 
-            type="checkbox" 
-            [checked]="filterHasAttachments() === true"
-            (change)="filterHasAttachments.set(filterHasAttachments() === true ? undefined : true)" />
-          Has attachments
-        </label>
-      </div>
-
-      <div class="filter-group">
-        <div class="filter-field">
-          <label>Subject</label>
-          <input
-            type="text"
-            placeholder="Filter by subject"
-            [value]="filterSubject()"
-            (input)="filterSubject.set($any($event.target).value)"
-            class="filter-input" />
-        </div>
-        <div class="filter-field">
-          <label>Body</label>
-          <input
-            type="text"
-            placeholder="Filter by body content"
-            [value]="filterBody()"
-            (input)="filterBody.set($any($event.target).value)"
-            class="filter-input" />
-        </div>
-        <div class="filter-field">
-          <label>Date</label>
-          <input type="date" [value]="filterDate()" (change)="filterDate.set($any($event.target).value)" class="filter-input" />
-        </div>
-        <label>
-          <input 
-            type="checkbox" 
-            [checked]="filterUnread() === true"
-            (change)="filterUnread.set(filterUnread() === true ? undefined : true)" />
-          Unread only
-        </label>
-      </div>
-
-      <div class="filter-actions">
-        <button class="btn btn-secondary" (click)="clearFilters()">Clear</button>
-        <button class="btn btn-primary" (click)="applyFilters()">Apply</button>
-      </div>
-    </div>
-  }
-
+  
   <!-- Email List -->
-  @if (loading()) {
-    <div class="loading-state">
-      <div class="spinner large">↻</div>
-      <p>Loading emails...</p>
-    </div>
-  } @else if (emails().length === 0) {
-    <div class="empty-state">
-      <div class="empty-icon">📭</div>
-      <h3>No emails found</h3>
-      <p>Your {{ currentFolder() }} is empty</p>
-    </div>
-  } @else {
-    <ul class="email-list">
-      @for (email of emails(); track email.id) {
-        <li 
-          class="email-item" 
-          [class.unread]="!email.isRead"
-          [class.selected]="isSelected(email.id)"
-          (click)="viewEmail(email.id)">
-          
-          <label class="checkbox-container" (click)="$event.stopPropagation()">
-            <input 
-              type="checkbox" 
-              [checked]="isSelected(email.id)"
-              (change)="toggleEmailSelection(email.id)" />
-          </label>
-
-          
-
-          <div class="email-sender">{{ email.sender }}</div>
-
-          <div class="email-content">
-            <div class="email-subject-line">
-              <span class="email-subject">{{ email.subject }}</span>
-              @if (email.hasAttachments) {
-                <span class="attachment-icon" title="Has {{ email.attachmentCount }} attachment(s)">
-                  📎
-                </span>
-              }
-            </div>
-            <div class="email-preview">{{ email.preview }}</div>
-          </div>
-
-          @if (email.priority === EmailPriority.URGENT || email.priority === EmailPriority.HIGH) {
-            <span 
-              class="priority-badge"
-              [style.background]="getPriorityColor(email.priority)"
-              [title]="getPriorityLabel(email.priority)">
-              !
-            </span>
-          }
-
-          <div class="email-time">{{ formatTime(email.timestamp) }}</div>
-        </li>
-      }
-    </ul>
-
-    <!-- Pagination -->
-    <div class="pagination">
-      <div class="pagination-info">
-        {{ (currentPage() - 1) * pageSize + 1 }} - 
-        {{ Math.min(currentPage() * pageSize, totalCount()) }} 
-        of {{ totalCount() }}
+  <ul class="email-list">
+    <li class="email-item unread">
+      <label class="checkbox-container">
+        <input type="checkbox" />
+      </label>
+      <div class="email-sender">John Doe</div>
+      <div class="email-content">
+        <div class="email-subject-line">
+          <span class="email-subject">Welcome to Mail App</span>
+          <span class="attachment-icon" title="Has attachments">📎</span>
+        </div>
+        <div class="email-preview">Thank you for using our mail application...</div>
       </div>
-
-      <div class="pagination-controls">
-        <button 
-          class="icon-btn"
-          [disabled]="!hasPrevious()"
-          (click)="previousPage()"
-          title="Previous page">
-          ‹
-        </button>
-
-        <span class="page-indicator">
-          Page {{ currentPage() }} of {{ totalPages() }}
-        </span>
-
-        <button 
-          class="icon-btn"
-          [disabled]="!hasNext()"
-          (click)="nextPage()"
-          title="Next page">
-          ›
-        </button>
+      <span class="priority-badge" title="High Priority">!</span>
+      <div class="email-time">10:30 AM</div>
+    </li>
+    
+    <li class="email-item">
+      <label class="checkbox-container">
+        <input type="checkbox" />
+      </label>
+      <div class="email-sender">Jane Smith</div>
+      <div class="email-content">
+        <div class="email-subject-line">
+          <span class="email-subject">Meeting Tomorrow</span>
+        </div>
+        <div class="email-preview">Don't forget about our meeting scheduled for...</div>
       </div>
+      <div class="email-time">9:15 AM</div>
+    </li>
+
+    <li class="email-item">
+      <label class="checkbox-container">
+        <input type="checkbox" />
+      </label>
+      <div class="email-sender">Team Updates</div>
+      <div class="email-content">
+        <div class="email-subject-line">
+          <span class="email-subject">Weekly Newsletter</span>
+        </div>
+        <div class="email-preview">Here's what happened this week in our team...</div>
+      </div>
+      <div class="email-time">Yesterday</div>
+    </li>
+  </ul>
+
+  <!-- Pagination -->
+  <div class="pagination">
+    <div class="pagination-info">
+      1 - 3 of 42
     </div>
-  }
+    <div class="pagination-controls">
+      <button class="icon-btn" title="Previous page">‹</button>
+      <span class="page-indicator">Page 1 of 14</span>
+      <button class="icon-btn" title="Next page">›</button>
+    </div>
+  </div>
+
 </div>

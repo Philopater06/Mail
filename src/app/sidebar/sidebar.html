@@ -1,171 +1,79 @@
-<nav class="sidebar" [class.collapsed]="sidebarService.isCollapsed()">
+<nav class="sidebar">
 
   <!-- Compose Button -->
   <div class="compose-container">
-    <button class="compose-button" (click)="composeService.open()">
+    <button class="compose-button" (click)="openCompose()">
       <span class="compose-icon">✏️</span>
-      @if (!sidebarService.isCollapsed()) {
-        <span class="compose-text">Compose</span>
-      }
+      <span class="compose-text">Compose</span>
     </button>
   </div>
 
-  @if (!sidebarService.isCollapsed()) {
-    <!-- Inbox Section -->
-    <div class="folders-section">
-      <div class="section-header">
-        <span class="section-title">Inbox</span>
-      </div>
-      <ul class="nav-list">
-        @for (folder of systemFolders(); track folder.id) {
-          <li 
-            class="nav-item" 
-            [class.active]="isActive(folder.id)"
-            (click)="navigateToFolder(folder.id)"
-            [title]="folder.name">
-            <span class="nav-icon">{{ folder.icon }}</span>
-            <span class="nav-text">{{ folder.name }}</span>
-            @if (folder.emailCount > 0) {
-              <span class="unread-badge">{{ folder.emailCount }}</span>
-            }
-          </li>
-        }
-      </ul>
+  <!-- Inbox Section -->
+  <div class="folders-section">
+    <div class="section-header">
+      <span class="section-title">Inbox</span>
     </div>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <span class="nav-icon">📥</span>
+        <span class="nav-text">Inbox</span>
+        <span class="unread-badge">12</span>
+      </li>
+      <li class="nav-item">
+        <span class="nav-icon">📤</span>
+        <span class="nav-text">Sent</span>
+      </li>
+      <li class="nav-item">
+        <span class="nav-icon">📝</span>
+        <span class="nav-text">Drafts</span>
+        <span class="unread-badge">5</span>
+      </li>
+      <li class="nav-item">
+        <span class="nav-icon">🗑️</span>
+        <span class="nav-text">Trash</span>
+      </li>
+    </ul>
+  </div>
 
-    <!-- Contacts Section -->
-    <div class="folders-section">
-      <div class="section-header">
-        <span class="section-title">Contacts</span>
-        <button 
-          class="icon-btn" 
-          (click)="showCreateContact()"
-          title="Add new contact">
-          +
-        </button>
-      </div>
-
-      @if (contacts().length > 0) {
-        <ul class="nav-list">
-          @for (contact of contacts(); track contact.id) {
-            <li 
-              class="nav-item user-folder" 
-              [class.active]="isContactActive(contact.id)"
-              (click)="navigateToContact(contact.id)">
-              <span class="nav-icon">👤</span>
-              <span class="nav-text">{{ contact.name }}</span>
-              <button 
-                class="delete-btn"
-                (click)="deleteContact(contact.id, $event)"
-                title="Delete contact">
-                ×
-              </button>
-            </li>
-          }
-        </ul>
-      } @else {
-        <div class="empty-state">
-          <p>No contacts yet</p>
-        </div>
-      }
+  <!-- Contacts Section -->
+  <div class="folders-section">
+    <div class="section-header">
+      <span class="section-title">Contacts</span>
+      <button class="icon-btn" title="Add new contact">+</button>
     </div>
+    <ul class="nav-list">
+      <li class="nav-item user-folder">
+        <span class="nav-icon">👤</span>
+        <span class="nav-text">John Doe</span>
+        <button class="delete-btn" title="Delete contact">×</button>
+      </li>
+      <li class="nav-item user-folder">
+        <span class="nav-icon">👤</span>
+        <span class="nav-text">Jane Smith</span>
+        <button class="delete-btn" title="Delete contact">×</button>
+      </li>
+    </ul>
+  </div>
 
-    <!-- User Folders Section -->
-    <div class="folders-section">
-      <div class="section-header">
-        <span class="section-title">Folders</span>
-        <button 
-          class="icon-btn" 
-          (click)="showCreateFolder()"
-          title="Create new folder">
-          +
-        </button>
-      </div>
-
-      @if (userFolders().length > 0) {
-        <ul class="nav-list">
-          @for (folder of userFolders(); track folder.id) {
-            <li 
-              class="nav-item user-folder" 
-              [class.active]="isActive(folder.id)"
-              (click)="navigateToFolder(folder.id)">
-              <span class="nav-icon">{{ folder.icon }}</span>
-              <span class="nav-text">{{ folder.name }}</span>
-              @if (folder.emailCount > 0) {
-                <span class="unread-badge">{{ folder.emailCount }}</span>
-              }
-              <button 
-                class="delete-btn"
-                (click)="deleteFolder(folder.id, $event)"
-                title="Delete folder">
-                ×
-              </button>
-            </li>
-          }
-        </ul>
-      } @else {
-        <div class="empty-state">
-          <p>No custom folders yet</p>
-        </div>
-      }
+  <!-- User Folders Section -->
+  <div class="folders-section">
+    <div class="section-header">
+      <span class="section-title">Folders</span>
+      <button class="icon-btn" title="Create new folder">+</button>
     </div>
+    <ul class="nav-list">
+      <li class="nav-item user-folder">
+        <span class="nav-icon">📁</span>
+        <span class="nav-text">Work</span>
+        <span class="unread-badge">3</span>
+        <button class="delete-btn" title="Delete folder">×</button>
+      </li>
+      <li class="nav-item user-folder">
+        <span class="nav-icon">📁</span>
+        <span class="nav-text">Personal</span>
+        <button class="delete-btn" title="Delete folder">×</button>
+      </li>
+    </ul>
+  </div>
 
-    <!-- New Folder Dialog -->
-      @if (showNewFolderDialog()) {
-      <div class="folder-dialog">
-        <div class="dialog-content">
-          <h4>Create New Folder</h4>
-          <input 
-            type="text" 
-            [value]="newFolderName()"
-            (input)="newFolderName.set($any($event.target).value)"
-            placeholder="Folder name"
-            class="folder-input"
-            (keyup.enter)="createFolder()" />
-          <div class="dialog-actions">
-            <button class="btn btn-secondary" (click)="cancelCreateFolder()">
-              Cancel
-            </button>
-            <button class="btn btn-primary" (click)="createFolder()">
-              Create
-            </button>
-          </div>
-        </div>
-      </div>
-    }
-
-    <!-- New Contact Dialog -->
-    @if (showNewContactDialog()) {
-      <div class="folder-dialog">
-        <div class="dialog-content">
-          <h4>Add New Contact</h4>
-          <input 
-            type="text" 
-            [value]="newContactName()"
-            (input)="newContactName.set($any($event.target).value)"
-            placeholder="Contact name"
-            class="folder-input"
-            (keyup.enter)="createContact()" />
-          <input 
-            type="email" 
-            [value]="newContactEmail()"
-            (input)="newContactEmail.set($any($event.target).value)"
-            placeholder="Email address"
-            class="folder-input"
-            style="margin-top: 8px;"
-            (keyup.enter)="createContact()" />
-          <div class="dialog-actions">
-            <button class="btn btn-secondary" (click)="cancelCreateContact()">
-              Cancel
-            </button>
-            <button class="btn btn-primary" (click)="createContact()">
-              Add
-            </button>
-          </div>
-        </div>
-      </div>
-    }
-  }
-
-  
 </nav>

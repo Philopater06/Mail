@@ -1,63 +1,34 @@
 <div class="drafts-container">
-  <!-- (Removed small page header — main header remains at top) -->
-
-  @if (loading()) {
-    <div class="loading-state">
-      <div class="spinner">↻</div>
-      <p>Loading drafts...</p>
-    </div>
-  } @else if (drafts().length === 0) {
-    <div class="empty-state">
-      <div class="empty-icon">📝</div>
-      <h3>No drafts</h3>
-      <p>Drafts you save will appear here</p>
-    </div>
-  } @else {
-    <div class="drafts-list">
-      @for (draft of drafts(); track draft.id) {
-        <div class="draft-item" (click)="openDraft(draft)">
-          <div class="draft-content">
-            <div class="draft-recipients">
-              <span class="label">To:</span>
-              <span class="recipients">
-                @if (draft.recipients.length > 0) {
-                  {{ draft.recipients.join(', ') }}
-                } @else {
-                  <span class="empty">(no recipients)</span>
-                }
-              </span>
-            </div>
-            <div class="draft-subject">
-              @if (draft.subject) {
-                {{ draft.subject }}
-              } @else {
-                <span class="empty">(no subject)</span>
-              }
-            </div>
-            <div class="draft-preview">
-              @if (draft.body) {
-                {{ draft.body.substring(0, 100) }}{{ draft.body.length > 100 ? '...' : '' }}
-              } @else {
-                <span class="empty">(no content)</span>
-              }
-            </div>
-          </div>
-          <div class="draft-meta">
-            <div class="draft-time">{{ formatTime(draft.savedAt) }}</div>
-            @if (draft.attachments && draft.attachments.length > 0) {
-              <span class="attachment-badge" title="{{ draft.attachments.length }} attachment(s)">
-                📎 {{ draft.attachments.length }}
-              </span>
-            }
-            <button 
-              class="delete-btn"
-              (click)="deleteDraft(draft.id!, $event)"
-              title="Delete draft">
-              🗑️
-            </button>
-          </div>
+  <div class="drafts-list">
+    <div class="draft-item">
+      <div class="draft-content">
+        <div class="draft-recipients">
+          <span class="label">To:</span>
+          <span class="recipients">john@example.com, jane@example.com</span>
         </div>
-      }
+        <div class="draft-subject">Meeting Notes</div>
+        <div class="draft-preview">Here are the notes from our last meeting...</div>
+      </div>
+      <div class="draft-meta">
+        <div class="draft-time">2 hours ago</div>
+        <span class="attachment-badge" title="1 attachment">📎 1</span>
+        <button class="delete-btn" title="Delete draft">🗑️</button>
+      </div>
     </div>
-  }
+    
+    <div class="draft-item">
+      <div class="draft-content">
+        <div class="draft-recipients">
+          <span class="label">To:</span>
+          <span class="recipients">team@example.com</span>
+        </div>
+        <div class="draft-subject">Weekly Update</div>
+        <div class="draft-preview">This week's progress includes...</div>
+      </div>
+      <div class="draft-meta">
+        <div class="draft-time">Yesterday</div>
+        <button class="delete-btn" title="Delete draft">🗑️</button>
+      </div>
+    </div>
+  </div>
 </div>

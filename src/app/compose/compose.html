@@ -1,149 +1,54 @@
-<div class="compose-backdrop" (click)="close()"></div>
+@if (composeService.isOpen()) {
+<div class="compose-backdrop" (click)="onBackdropClick($event)"></div>
 <div class="compose-window">
-  <!-- (Removed compose window header — title/close moved to backdrop and actions) -->
+  <div class="compose-header">
+    <span class="compose-title">New Message</span>
+    <div class="header-actions">
+      <button class="icon-btn" title="Minimize">−</button>
+      <button class="icon-btn" title="Expand">⤢</button>
+      <button class="icon-btn" title="Close" (click)="close()">×</button>
+    </div>
+  </div>
   
   <div class="compose-body">
     <!-- Recipients -->
     <div class="field-row">
       <label>To:</label>
-      <input 
-        type="text" 
-        [value]="recipients()" 
-        (input)="recipients.set($any($event.target).value)"
-        placeholder="Recipients (comma separated)" 
-        class="field-input" />
+      <input type="text" placeholder="Recipients (comma separated)" class="field-input" />
       <div class="field-actions">
-        <button class="link-btn" (click)="toggleCc()">Cc</button>
-        <button class="link-btn" (click)="toggleBcc()">Bcc</button>
+        <button class="link-btn">Cc</button>
+        <button class="link-btn">Bcc</button>
       </div>
     </div>
-
-    <!-- CC -->
-    @if (showCc()) {
-      <div class="field-row">
-        <label>Cc:</label>
-        <input 
-          type="text" 
-          [value]="cc()" 
-          (input)="cc.set($any($event.target).value)"
-          placeholder="CC (comma separated)" 
-          class="field-input" />
-      </div>
-    }
-
-    <!-- BCC -->
-    @if (showBcc()) {
-      <div class="field-row">
-        <label>Bcc:</label>
-        <input 
-          type="text" 
-          [value]="bcc()" 
-          (input)="bcc.set($any($event.target).value)"
-          placeholder="BCC (comma separated)" 
-          class="field-input" />
-      </div>
-    }
 
     <!-- Subject -->
     <div class="field-row">
       <label>Subject:</label>
-      <input 
-        type="text" 
-        [value]="subject()" 
-        (input)="subject.set($any($event.target).value)"
-        placeholder="Subject" 
-        class="field-input" />
+      <input type="text" placeholder="Subject" class="field-input" />
     </div>
 
     <!-- Priority -->
     <div class="field-row">
       <label>Priority:</label>
-      <select 
-        [value]="priority()" 
-        (change)="priority.set(+$any($event.target).value)"
-        class="field-select">
-        @for (option of priorityOptions; track option.value) {
-          <option [value]="option.value" [style.color]="option.color">
-            {{ option.label }}
-          </option>
-        }
+      <select class="field-select">
+        <option>Low</option>
+        <option selected>Normal</option>
+        <option>High</option>
+        <option>Urgent</option>
       </select>
     </div>
 
-    <!-- Attachments -->
-    @if (attachments().length > 0) {
-      <div class="attachments-list">
-        @for (attachment of attachments(); track attachment.id) {
-          <div class="attachment-item">
-            <span class="attachment-icon">📎</span>
-            <div class="attachment-info">
-              <div class="attachment-name">{{ attachment.name }}</div>
-              <div class="attachment-size">{{ formatFileSize(attachment.size) }}</div>
-            </div>
-            <button 
-              class="icon-btn small" 
-              (click)="removeAttachment(attachment.id)"
-              title="Remove attachment">
-              ✕
-            </button>
-          </div>
-        }
-      </div>
-    }
-
     <!-- Body -->
-    <div class="body-container">
-      <textarea 
-        [value]="body()" 
-        (input)="body.set($any($event.target).value)"
-        placeholder="Compose your message..."
-        class="body-textarea"></textarea>
+    <div class="field-row body-row">
+      <textarea placeholder="Write your message..." class="body-textarea"></textarea>
     </div>
   </div>
 
   <div class="compose-footer">
-    <div class="footer-left">
-      <button 
-        class="btn btn-primary" 
-        (click)="send()"
-        [disabled]="isSending()">
-        @if (isSending()) {
-          <span>Sending...</span>
-        } @else {
-          <span>Send</span>
-        }
-      </button>
-      
-      <input 
-        type="file" 
-        #fileInput 
-        multiple 
-        (change)="onFileSelect($event)"
-        style="display: none" />
-      
-      <button 
-        class="btn btn-secondary" 
-        (click)="fileInput.click()"
-        [disabled]="uploadingFiles()">
-        @if (uploadingFiles()) {
-          <span>📎 Uploading...</span>
-        } @else {
-          <span>📎 Attach</span>
-        }
-      </button>
-
-      <button 
-        class="btn btn-secondary" 
-        (click)="saveDraft()">
-        💾 Save Draft
-      </button>
-    </div>
-
-    <button 
-      class="btn btn-icon" 
-      (click)="close()"
-      title="Delete draft">
-      🗑️
-    </button>
+    <button class="btn btn-primary">Send</button>
+    <button class="btn btn-secondary">Save Draft</button>
+    <button class="btn btn-secondary" (click)="close()">Discard</button>
+    <button class="btn-icon" title="Attach file">📎</button>
   </div>
 </div>
+}

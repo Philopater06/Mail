@@ -1,77 +1,56 @@
-@if (email | async; as email) {
-  <div class="email-detail-container">
-    <div class="email-detail">
-      <!-- (Removed small page header — main header remains at top) -->
+<div class="email-detail-container">
+  <div class="email-detail">
+    
+    <!-- Subject -->
+    <div class="email-subject">
+      <h1>Welcome to Mail App</h1>
+      <span class="priority-badge" style="background: #ff6b6b;">High Priority</span>
+    </div>
 
-      <!-- Subject -->
-      <div class="email-subject">
-        <h1>{{ email.subject }}</h1>
-        @if (email.priority === EmailPriority.URGENT || email.priority === EmailPriority.HIGH) {
-          <span 
-            class="priority-badge"
-            [style.background]="getPriorityColor(email.priority)">
-            {{ getPriorityLabel(email.priority) }}
-          </span>
-        }
-      </div>
-
-      <!-- Sender Info -->
-      <div class="email-sender-info">
-        <div class="sender-avatar">
-          {{ email.sender.charAt(0).toUpperCase() }}
-        </div>
-        <div class="sender-details">
-          <div class="sender-name">{{ email.sender }}</div>
-          <div class="sender-email">{{ email.senderEmail }}</div>
-          <div class="email-meta">
-            To: {{ email.recipients.join(', ') }}
-            @if (email.cc && email.cc.length > 0) {
-              <span class="cc-info">Cc: {{ email.cc.join(', ') }}</span>
-            }
-          </div>
-        </div>
-        <div class="email-timestamp">
-          {{ formatTimestamp(email.timestamp) }}
+    <!-- Sender Info -->
+    <div class="email-sender-info">
+      <div class="sender-avatar">J</div>
+      <div class="sender-details">
+        <div class="sender-name">John Doe</div>
+        <div class="sender-email">john.doe@example.com</div>
+        <div class="email-meta">
+          To: you@example.com
+          <span class="cc-info">Cc: team@example.com</span>
         </div>
       </div>
+      <div class="email-timestamp">Today at 10:30 AM</div>
+    </div>
 
-      <!-- Attachments -->
-      @if (email.attachments && email.attachments.length > 0) {
-        <div class="attachments-section">
-          <div class="attachments-header">
-            <span class="attachments-icon">📎</span>
-            <span>{{ email.attachments.length }} attachment(s)</span>
+    <!-- Attachments -->
+    <div class="attachments-section">
+      <div class="attachments-header">
+        <span class="attachments-icon">📎</span>
+        <span>2 attachment(s)</span>
+      </div>
+      <div class="attachments-list">
+        <div class="attachment-card">
+          <span class="attachment-icon">📄</span>
+          <div class="attachment-info">
+            <div class="attachment-name">document.pdf</div>
+            <div class="attachment-size">1.2 MB</div>
           </div>
-          <div class="attachments-list">
-            @for (attachment of email.attachments; track attachment.id) {
-              <div class="attachment-card">
-                <span class="attachment-icon">📄</span>
-                <div class="attachment-info">
-                  <div class="attachment-name">{{ attachment.name }}</div>
-                  <div class="attachment-size">{{ formatFileSize(attachment.size) }}</div>
-                </div>
-                <button class="btn-download" (click)="downloadAttachment(attachment.id)">
-                  ⬇ Download
-                </button>
-              </div>
-            }
-          </div>
+          <button class="btn-download">⬇ Download</button>
         </div>
-      }
-
-      <!-- Body -->
-      <div class="email-body">
-        <div [innerHTML]="email.body"></div>
+        <div class="attachment-card">
+          <span class="attachment-icon">📄</span>
+          <div class="attachment-info">
+            <div class="attachment-name">image.png</div>
+            <div class="attachment-size">450 KB</div>
+          </div>
+          <button class="btn-download">⬇ Download</button>
+        </div>
       </div>
     </div>
+
+    <!-- Body -->
+    <div class="email-body">
+      <p>Thank you for using our mail application. This is a sample email to showcase the design.</p>
+      <p>You can view emails, attachments, and navigate through your mailbox with ease.</p>
+    </div>
   </div>
-} @else {
-  <div class="empty-state">
-    <div class="empty-icon">📧</div>
-    <h3>Email not found</h3>
-    <p>This email may have been deleted or moved.</p>
-    <button class="btn btn-primary" routerLink="/inbox">
-      Back to Inbox
-    </button>
-  </div>
-}
+</div>

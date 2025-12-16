@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { LoginComponent } from './login/login';
 import { RegisterComponent } from './register/register';
-import { AuthGuardService } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -19,7 +18,6 @@ export const routes: Routes = [
   },
   {
     path: '',
-    canActivate: [AuthGuardService],
     loadChildren: () => import('./email/routes').then(m => m.EMAIL_ROUTES)
   }
 ];

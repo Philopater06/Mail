@@ -13,9 +13,7 @@ export enum SystemFolder {
   INBOX = 'inbox',
   SENT = 'sent',
   DRAFTS = 'drafts',
-  TRASH = 'trash',
-  STARRED = 'starred',
-  SPAM = 'spam'
+  TRASH = 'trash'
 }
 
 /**

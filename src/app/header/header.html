@@ -1,11 +1,7 @@
 <header class="header">
   <div class="logo-container">
-    <button class="menu-button" (click)="toggleSidebar()">
-      @if (sidebarService.isCollapsed()) {
-        <span>☰</span>
-      } @else {
-        <span>«</span>
-      }
+    <button class="menu-button">
+      <span>☰</span>
     </button>
     <h1 class="logo">Mail</h1>
   </div>
@@ -13,35 +9,24 @@
     <input
       type="text"
       placeholder="Search mail"
-      class="search-input"
-      [value]="searchQuery()"
-      (input)="searchQuery.set($any($event.target).value)"
-      (keyup.enter)="onSearchEnter()" />
+      class="search-input" />
 
-    <div class="search-controls" [class.open]="headerFiltersOpen()">
-      <select class="sort-select" (change)="onSortChange($event)" [value]="sortField()">
-        <option [value]="SortField.DATE" [selected]="sortField() === SortField.DATE">Date</option>
-        <option [value]="SortField.PRIORITY" [selected]="sortField() === SortField.PRIORITY">Priority</option>
+    <div class="search-controls">
+      <select class="sort-select">
+        <option value="date">Date</option>
+        <option value="priority">Priority</option>
       </select>
-      <button class="btn small sort-toggle" (click)="toggleSortDirection()" [title]="sortDirection() === 'asc' ? 'Ascending' : 'Descending'" aria-label="Toggle sort direction">
-        @if (sortDirection() === 'asc') { ▲ <span>Asc.</span> } @else { ▼ <span>Desc.</span> }
+      <button class="btn small sort-toggle" title="Descending">
+        ▼ <span>Desc.</span>
       </button>
       <div class="filter-wrapper">
-        <button class="btn small filter-toggle" (click)="toggleFilters()" title="Filters">Filters</button>
+        <button class="btn small filter-toggle" title="Filters">Filters</button>
       </div>
     </div>
   </div>
   <div class="actions-container">
     <div class="profile-menu-wrapper">
-      <button class="avatar" (click)="toggleProfileMenu()" title="Profile menu">A</button>
-      @if (profileMenuOpen()) {
-        <div class="profile-menu">
-          <button class="profile-menu-item logout-btn" (click)="logout()">
-            <span class="logout-icon">↪</span>
-            Logout
-          </button>
-        </div>
-      }
+      <button class="avatar" title="Profile menu">A</button>
     </div>
   </div>
 </header>
