@@ -30,11 +30,11 @@ public class UserService {
                 .name(userDto.getFullName())
                 .email(userDto.getEmailAddress())
                 .password(userDto.getPassword())
-                .trash(new ArrayList<>())
-                .contacts(new ArrayList<>())
-                .labels(new ArrayList<>())
-                .sentEmails(new ArrayList<>())
-                .receivedEmails(new ArrayList<>())
+                .trash(new ArrayList<>())          // Fixes NullPointerException
+                .contacts(new ArrayList<>())       // Fixes NullPointerException
+                .labels(new ArrayList<>())         // Fixes NullPointerException
+                .sentEmails(new ArrayList<>())     // Fixes NullPointerException
+                .receivedEmails(new ArrayList<>()) // Fixes NullPointerException
                 .build();
 
         return ResponseEntity.ok(userRepository.save(newUser));
