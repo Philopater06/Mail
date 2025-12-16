@@ -1,11 +1,11 @@
 package prog2.lab4_mail.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import prog2.lab4_mail.DTO.LabelRequestDto;
 import prog2.lab4_mail.DTO.MailToLabelRequestDto;
-import prog2.lab4_mail.entity.Label;
 import prog2.lab4_mail.entity.Mail;
 import prog2.lab4_mail.Service.LabelService;
 import prog2.lab4_mail.Service.MailService;
@@ -19,27 +19,29 @@ public class LabelController {
     private final MailService mailService;
 
     @PostMapping
-    public Label createLabel(@RequestBody LabelRequestDto request) {
-        return labelService.createLabel(
-                request.getUserId(),
-                request.getName()
-        );
+    public ResponseEntity<?> createLabel(@RequestBody LabelRequestDto request) {
+        return labelService.createLabel(request);
     }
 
     @GetMapping
-    public Label getLabel(@RequestParam Long userId, @RequestParam String name) {
-        return labelService.getLabel(userId, name);
+    public ResponseEntity<?> getLabel(@RequestParam Long userId, @RequestParam String name) {
+
+        LabelRequestDto request = new LabelRequestDto();
+        request.setUserId(userId);
+        request.setName(name);
+
+        return labelService.getLabel(request);
     }
 
     @DeleteMapping("/{labelId}")
-    public void deleteLabel(@PathVariable Long labelId, @RequestParam Long userId) {
-        labelService.deleteLabel(userId, labelId);
+    public ResponseEntity<?> deleteLabel(@PathVariable Long labelId, @RequestParam Long userId) {
+        return labelService.deleteLabel(userId, labelId);
     }
 
     @PostMapping("/{labelId}/mails")
-    public void addMailToLabel(@PathVariable Long labelId, @RequestBody MailToLabelRequestDto request) {
+    public ResponseEntity<?> addMailToLabel(@PathVariable Long labelId, @RequestBody MailToLabelRequestDto request) {
 
         Mail mail = mailService.getMailById(request.getMailId());
-        labelService.addMailToLabel(labelId, mail);
+        return labelService.addMailToLabel(labelId, mail);
     }
 }
