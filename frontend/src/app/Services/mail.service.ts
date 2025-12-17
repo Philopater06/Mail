@@ -1,0 +1,209 @@
+import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
+
+
+export interface User {
+  userId: number;
+  email: string;
+  fullName: string; 
+}
+
+export interface Attachment {
+  id: number;
+  fileName: string;
+  fileType: string;
+  // data field is excluded from JSON response
+}
+
+export interface Mail {
+  mailId: number;
+  subject: string;
+  body: string;
+  sender: User; // Required - never null from backend
+  receivers: User[];
+  isDraft: boolean;
+  createdDate: string;
+  priority: number;
+  attachments?: Attachment[]; 
+}
+
+export interface MailFilterDto {
+  sender?: string;
+  receiver?: string;
+  subject?: string;
+  body?: string;
+  priority?: number;
+  attachment?: boolean;
+  createdDate?: string;
+  sorting: SortStrategyDto;
+}
+
+export interface PaginatedDto {
+  mails: Mail[];
+  totalPages: number;
+}
+
+export interface SortStrategyDto {
+  method: 'byDate' | 'byPriority';
+  sortBy: 'asc' | 'desc';
+}
+
+
+@Injectable({ providedIn: 'root' })
+export class MailService {
+  private apiUrl = 'http://localhost:8081';
+
+  constructor(private http: HttpClient) {}
+
+  /**
+   * Backend Endpoint: POST /display/paginateBySearch/{userId}?type={type}&word={word}&page={page}
+   * Body: SortStrategyDto
+   * Returns: PaginatedDto containing mails array and totalPages
+   * 
+   * This is the DEFAULT method for displaying emails - called when user searches or loads a folder
+   */
+  paginateBySearch(
+    userId: number, 
+    folderType: string, 
+    searchWord: string = '', 
+    sorting: SortStrategyDto = { method: 'byDate', sortBy: 'desc' },
+    page: number = 1
+  ): Observable<PaginatedDto> {
+    console.log(`📧 Calling paginateBySearch - Folder: ${folderType}, Page: ${page}, Search: "${searchWord}"`);
+    
+    return this.http.post<PaginatedDto>(
+      `${this.apiUrl}/display/paginateBySearch/${userId}`,
+      sorting,
+      {
+        params: {
+          type: folderType,
+          word: searchWord,
+          page: page.toString()
+        }
+      }
+    ).pipe(
+      tap(response => {
+        console.log(`✅ paginateBySearch Response:`, response);
+        console.log(`   - Returned ${response.mails.length} emails`);
+        console.log(`   - Total Pages: ${response.totalPages}`);
+      })
+    );
+  }
+
+  /**
+   * Backend Endpoint: POST /display/paginateByFilter/{userId}?type={type}&page={page}
+   * Body: MailFilterDto (includes filters and sorting)
+   * Returns: PaginatedDto containing filtered mails and totalPages
+   * 
+   * Called when user applies specific filters (sender, priority, attachment, etc.)
+   */
+  paginateByFilter(
+    userId: number,
+    folderType: string,
+    filters: MailFilterDto,
+    page: number = 1
+  ): Observable<PaginatedDto> {
+    console.log(`🔍 Calling paginateByFilter - Folder: ${folderType}, Page: ${page}`);
+    console.log('   Filters:', filters);
+    
+    return this.http.post<PaginatedDto>(
+      `${this.apiUrl}/display/paginateByFilter/${userId}`,
+      filters,
+      {
+        params: {
+          type: folderType,
+          page: page.toString()
+        }
+      }
+    ).pipe(
+      tap(response => {
+        console.log(`✅ paginateByFilter Response:`, response);
+        console.log(`   - Returned ${response.mails.length} filtered emails`);
+        console.log(`   - Total Pages: ${response.totalPages}`);
+      })
+    );
+  }
+
+  /**
+   * Backend Endpoint: POST /mail/sendEmail/{userId}
+   * Body: mailId (Long)
+   * Returns: ResponseEntity with success/error message
+   * 
+   * Sends a draft email (converts draft to sent email)
+   */
+  sendEmail(userId: number, mailId: number): Observable<any> {
+    console.log(`📤 Calling sendEmail - MailId: ${mailId}`);
+    
+    return this.http.post(
+      `${this.apiUrl}/mail/sendEmail/${userId}`,
+      mailId,
+      { responseType: 'text' }
+    ).pipe(
+      tap(response => {
+        console.log(`✅ sendEmail Response:`, response);
+      })
+    );
+  }
+
+  /**
+   * Backend Endpoint: DELETE /mail/deleteEmail/{userId}
+   * Body: mailId (Long)
+   * Returns: ResponseEntity with success/error message
+   * 
+   * Permanently deletes an email
+   */
+  deleteEmail(userId: number, mailId: number): Observable<any> {
+    console.log(`🗑️ Calling deleteEmail - MailId: ${mailId}`);
+    
+    return this.http.delete(
+      `${this.apiUrl}/mail/deleteEmail/${userId}`,
+      { body: mailId, responseType: 'text' }
+    ).pipe(
+      tap(response => {
+        console.log(`✅ deleteEmail Response:`, response);
+      })
+    );
+  }
+
+  /**
+   * Backend Endpoint: GET /mail/{userId}
+   * Returns: List<Mail> - All inbox emails (not paginated)
+   * 
+   * Gets all inbox emails for a user
+   */
+  getAllInboxEmails(userId: number): Observable<Mail[]> {
+    console.log(`📥 Calling getAllInboxEmails`);
+    
+    return this.http.get<Mail[]>(
+      `${this.apiUrl}/mail/${userId}`
+    ).pipe(
+      tap(response => {
+        console.log(`✅ getAllInboxEmails Response:`, response);
+        console.log(`   - Returned ${response.length} emails`);
+      })
+    );
+  }
+
+  /**
+   * Backend Endpoint: GET /attachment/view/{userId}?attachmentId={attachmentId}
+   * Returns: File blob for download
+   * 
+   * Downloads an attachment file
+   */
+  downloadAttachment(userId: number, attachmentId: number): Observable<Blob> {
+    console.log(`📎 Calling downloadAttachment - AttachmentId: ${attachmentId}`);
+    
+    return this.http.get(
+      `${this.apiUrl}/attachment/view/${userId}`,
+      {
+        params: { attachmentId: attachmentId.toString() },
+        responseType: 'blob'
+      }
+    ).pipe(
+      tap(() => {
+        console.log(`✅ Attachment downloaded successfully`);
+      })
+    );
+  }
+}

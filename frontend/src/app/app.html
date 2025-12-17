@@ -1,0 +1,12 @@
+<div class="main-layout">
+  @if (!isLoginPage()) {
+    <app-header></app-header>
+    <app-sidebar></app-sidebar>
+  }
+  <main class="content" [class.login-content]="isLoginPage()">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+<!-- Compose Modal (global) -->
+<app-compose></app-compose>

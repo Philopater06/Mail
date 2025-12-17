@@ -1,0 +1,78 @@
+@if (composeService.isOpen()) {
+<div class="compose-backdrop" (click)="onBackdropClick($event)"></div>
+<div class="compose-window">
+  <div class="compose-header">
+    <span class="compose-title">{{ currentDraftId ? 'Edit Draft' : 'New Message' }}</span>
+    <div class="auto-save-status">
+      @if (autoSaveStatus() === 'saving') {
+        <span class="status-saving">💾 Saving...</span>
+      }
+      @if (autoSaveStatus() === 'saved') {
+        <span class="status-saved">✓ Saved {{ lastSavedTime() }}</span>
+      }
+      @if (autoSaveStatus() === 'error') {
+        <span class="status-error">⚠️ Save failed</span>
+      }
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" title="Minimize">−</button>
+      <button class="icon-btn" title="Expand">⤢</button>
+      <button class="icon-btn" title="Close" (click)="close()">×</button>
+    </div>
+  </div>
+
+  <form [formGroup]="composeForm" style="display: flex; flex-direction: column; height: 100%;">
+    
+    <div class="compose-body">
+      <div class="field-row">
+        <label>To:</label>
+        <input type="text" formControlName="receiverEmails" placeholder="Recipients (comma separated)" class="field-input" />
+        <div class="field-actions">
+          <button type="button" class="link-btn">Cc</button>
+          <button type="button" class="link-btn">Bcc</button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label>Subject:</label>
+        <input type="text" formControlName="subject" placeholder="Subject" class="field-input" />
+      </div>
+
+      <div class="field-row">
+        <label>Priority:</label>
+        <select class="field-select" formControlName="priority">
+          <option [ngValue]="1">Low</option>
+          <option [ngValue]="2">Normal</option>
+          <option [ngValue]="3">High</option>
+          <option [ngValue]="4">Urgent</option>
+        </select>
+      </div>
+
+      <div class="field-row body-row">
+        <textarea formControlName="body" placeholder="Write your message..." class="body-textarea"></textarea>
+      </div>
+    </div>
+
+    <div class="compose-footer">
+      <button type="button" class="btn btn-primary" (click)="sendEmail()" [disabled]="isSending()">
+        {{ isSending() ? 'Sending...' : 'Send' }}
+      </button>
+      
+      <button type="button" class="btn btn-secondary" (click)="close()" [disabled]="isSending()">
+        Discard
+      </button>
+      
+      <input type="file" multiple #fileUpload style="display: none;" (change)="onFileSelected($event)">
+      
+      <button type="button" class="btn-icon" title="Attach file" (click)="fileUpload.click()" [disabled]="isSending()">
+        📎
+      </button>
+      
+      <span *ngIf="selectedFiles.length > 0" style="font-size: 0.8rem; margin-left: 5px;">
+        {{ selectedFiles.length }} file(s)
+      </span>
+    </div>
+
+  </form>
+</div>
+}
