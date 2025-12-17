@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, tap, catchError, of } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 export interface Contact {
-  id: number;
-  fullName: string;
+  contactId: number;
+  name: string;
   email: string;
 }
 
 export interface ContactRequestDto {
-  fullName: string;
+  name: string;
   email: string;
 }
 
@@ -63,10 +63,6 @@ export class ContactService {
       tap(response => {
         console.log(`✅ getContacts Response:`, response);
         console.log(`   - Returned ${response.length} contacts`);
-      }),
-      catchError(err => {
-        console.error('❌ getContacts failed, using empty list', err);
-        return of([] as Contact[]);
       })
     );
   }

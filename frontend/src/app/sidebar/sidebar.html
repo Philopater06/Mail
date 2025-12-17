@@ -43,24 +43,20 @@
   <div class="folders-section">
     <div class="section-header">
       <span class="section-title">Contacts</span>
-      <button class="icon-btn" title="Add new contact" (click)="addContactPrompt()">+</button>
+      <button class="icon-btn" title="Add new contact">+</button>
     </div>
-    <div *ngIf="loadingContacts" class="empty-state">
-      <p>Loading contacts…</p>
-    </div>
-    <ul class="nav-list" *ngIf="!loadingContacts && contacts.length">
-      <li class="nav-item user-folder" *ngFor="let c of contacts" (click)="openComposeForContact(c.email)">
+    <ul class="nav-list">
+      <li class="nav-item user-folder">
         <span class="nav-icon">👤</span>
-        <div class="nav-texts" [title]="c.fullName + ' <' + c.email + '>'">
-          <span class="nav-text">{{ c.fullName }}</span>
-          <span class="nav-subtext">{{ c.email }}</span>
-        </div>
-        <button class="delete-btn" title="Delete contact" (click)="$event.stopPropagation(); deleteContact(c.id)">×</button>
+        <span class="nav-text">John Doe</span>
+        <button class="delete-btn" title="Delete contact">×</button>
+      </li>
+      <li class="nav-item user-folder">
+        <span class="nav-icon">👤</span>
+        <span class="nav-text">Jane Smith</span>
+        <button class="delete-btn" title="Delete contact">×</button>
       </li>
     </ul>
-    <div *ngIf="!loadingContacts && !contacts.length" class="empty-state">
-      <p>No contacts yet. Click + to add one.</p>
-    </div>
   </div>
 
   <!-- User Folders Section -->

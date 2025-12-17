@@ -4,11 +4,6 @@ import { RegisterComponent } from './register/register';
 
 export const routes: Routes = [
   {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full'
-  },
-  {
     path: 'login',
     component: LoginComponent
   },
@@ -17,7 +12,7 @@ export const routes: Routes = [
     component: RegisterComponent
   },
   {
-    path: 'inbox',
+    path: '',
     redirectTo: 'folder/inbox',
     pathMatch: 'full'
   },

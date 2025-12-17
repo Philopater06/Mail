@@ -23,6 +23,11 @@ export class LoginComponent {
 
   isLoading = false;
 
+  /**
+   * Calls backend endpoint: POST /user/login
+   * Body: { email, password }
+   * Returns: User object or error message
+   */
   onLogin(): void {
     if (this.loginForm.invalid) {
       alert('Please fill in all fields correctly.');
@@ -47,7 +52,6 @@ export class LoginComponent {
       },
       error: (error) => {
         console.error('❌ Login failed:', error);
-        this.router.navigate(['/register']);
         this.isLoading = false;
         const errorMsg = typeof error.error === 'string' ? error.error : error.error?.message;
         alert(errorMsg || 'Login failed. Please check your credentials.');
