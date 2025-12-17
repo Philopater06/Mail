@@ -1,0 +1,74 @@
+<div class="email-detail-container">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner large">↻</div>
+    <p>Loading email...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="!isLoading && !email" class="empty-state">
+    <div class="empty-icon">❌</div>
+    <h3>Email not found</h3>
+    <p>The email you're looking for doesn't exist or has been deleted.</p>
+    <button class="btn-primary" (click)="goBack()">← Back to List</button>
+  </div>
+
+  <!-- Email Detail -->
+  <div class="email-detail" *ngIf="!isLoading && email">
+    
+    <!-- Action Bar -->
+    <div class="action-bar">
+      <button class="btn-secondary" (click)="goBack()">← Back</button>
+      <div class="action-buttons">
+        <button *ngIf="currentFolder !== 'trash'" class="btn-danger" (click)="moveToTrash()">🗑️ Trash</button>
+        <button *ngIf="currentFolder === 'trash'" class="btn-primary" (click)="restoreFromTrash()">♻️ Restore</button>
+        <button *ngIf="currentFolder === 'trash'" class="btn-danger" (click)="deleteEmail()">❌ Delete</button>
+        <button *ngIf="currentFolder === 'draft'" class="btn-primary" (click)="sendDraft()">📤 Send</button>
+      </div>
+    </div>
+
+    <!-- Subject -->
+    <div class="email-subject">
+      <h1>{{ email.subject }}</h1>
+      <span class="priority-badge" [ngStyle]="getPriorityStyle(email.priority)">
+        {{ getPriorityLabel(email.priority) }}
+      </span>
+    </div>
+
+    <!-- Sender Info -->
+    <div class="email-sender-info">
+      <div class="sender-avatar">{{ getInitial(email.sender.fullName) }}</div>
+      <div class="sender-details">
+        <div class="sender-name">{{ email.sender.fullName || 'Unknown' }}</div>
+        <div class="sender-email">{{ email.sender.email || 'unknown@email.com' }}</div>
+        <div class="email-meta">
+          To: {{ getReceiversList(email.receivers) }}
+        </div>
+      </div>
+      <div class="email-timestamp">{{ email.createdDate | date:'MMM d, y, h:mm a' }}</div>
+    </div>
+
+    <!-- Attachments -->
+    <div class="attachments-section" *ngIf="email.attachments && email.attachments.length > 0">
+      <div class="attachments-header">
+        <span class="attachments-icon">📎</span>
+        <span>{{ email.attachments.length }} attachment(s)</span>
+      </div>
+      <div class="attachments-list">
+        <div class="attachment-card" *ngFor="let attachment of email.attachments">
+          <span class="attachment-icon">📄</span>
+          <div class="attachment-info">
+            <div class="attachment-name">{{ attachment.fileName || 'Unnamed file' }}</div>
+            <div class="attachment-size">{{ attachment.fileType || 'Unknown type' }}</div>
+          </div>
+          <button class="btn-download" (click)="downloadAttachment(attachment)">⬇ Download</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="email-body">
+      <p style="white-space: pre-wrap;">{{ email.body }}</p>
+    </div>
+  </div>
+</div>
