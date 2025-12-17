@@ -160,6 +160,21 @@
   text-overflow: ellipsis;
 }
 
+.nav-texts {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0; /* allow ellipsis inside */
+}
+
+.nav-subtext {
+  font-size: 12px;
+  color: #5f6368;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .unread-badge {
   background: #667eea;
   color: white;
