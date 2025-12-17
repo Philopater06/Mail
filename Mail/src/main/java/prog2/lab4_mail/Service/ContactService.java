@@ -1,15 +1,16 @@
 package prog2.lab4_mail.Service;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+
 import prog2.lab4_mail.DTO.ContactRequestDto;
 import prog2.lab4_mail.entity.Contact;
 import prog2.lab4_mail.entity.User;
-import prog2.lab4_mail.repository.ContactRepository;
-import prog2.lab4_mail.repository.UserRepository; // Assuming you have this
-
-import java.util.List;
+import prog2.lab4_mail.repository.ContactRepository; // Assuming you have this
+import prog2.lab4_mail.repository.UserRepository;
 
 @Service
 public class ContactService {

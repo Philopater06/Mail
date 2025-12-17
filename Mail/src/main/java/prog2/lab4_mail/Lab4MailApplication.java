@@ -7,10 +7,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class Lab4MailApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(Lab4MailApplication.class, args);
-        System.out.println("Dear TA ");
+      SpringApplication.run(Lab4MailApplication.class, args);
+      System.out.println("Dear TA ");
 
-        System.out.println("hello :)");
+      System.out.println("hello :)");
       System.out.println("We hope this discussion finds you well");
     }
 

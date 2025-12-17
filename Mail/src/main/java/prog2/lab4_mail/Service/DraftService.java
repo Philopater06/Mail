@@ -42,31 +42,23 @@ public class DraftService {
         if (user == null) {
             return ResponseEntity.badRequest().body("Sender not found");
         }
-        
-        // Validate receivers only if they are provided
         List<String> receiversMails = draft.getReceiverEmails();
-        if (receiversMails != null && !receiversMails.isEmpty()) {
-            for(String receiverMail : receiversMails) {
-                if (receiverMail != null && !receiverMail.trim().isEmpty()) {
-                    User u = userRepository.findByEmail(receiverMail).orElse(null);
-                    if (u == null) {
-                        return ResponseEntity.badRequest().body("Receiver not found: " + receiverMail);
-                    }
-                    if(user.equals(u)){
-                        return ResponseEntity.badRequest().body("Can't send to the sender");
-                    }
-                }
+        for(String receiverMail : receiversMails) {
+            User u = userRepository.findByEmail(receiverMail).orElse(null);
+            if (u == null) {
+                return ResponseEntity.badRequest().body("Sender not found");
+            }
+            if(user.equals(u)){
+                return ResponseEntity.badRequest().body("Can't send to the sender");
             }
         }
-        
-        // Build mail with optional fields (null-safe)
         Mail mail = Mail.builder()
                 .sender(user)
-                .body(draft.getBody() != null ? draft.getBody() : "")
-                .subject(draft.getSubject() != null ? draft.getSubject() : "")
+                .body(draft.getBody())
+                .subject(draft.getSubject())
                 .isDraft(true)
                 .createdDate(LocalDateTime.now().toString())
-                .priority(draft.getPriority() != null ? draft.getPriority() : 2L)
+                .priority(draft.getPriority())
                 .build();
 
         if (files != null && !files.isEmpty()) {
@@ -91,17 +83,16 @@ public class DraftService {
         if (draft.getReceiverEmails() != null && !draft.getReceiverEmails().isEmpty()) {
             List<User> realReceivers = new ArrayList<>();
             for (String receiverEmail : draft.getReceiverEmails()) {
-                if (receiverEmail != null && !receiverEmail.trim().isEmpty()) {
-                    User realReceiver = userRepository.findByEmail(receiverEmail).orElse(null);
-                    if (realReceiver == null) {
-                        return ResponseEntity.badRequest().body("Receiver not found");
-                    }
-                    realReceivers.add(realReceiver);
+                User realReceiver = userRepository.findByEmail(receiverEmail).orElse(null);
+                if (realReceiver == null) {
+                    return ResponseEntity.badRequest().body("Receiver not found");
                 }
+//                        .orElseThrow(() -> new RuntimeException("User not found"));
+
+                realReceivers.add(realReceiver);
+
             }
-            if (!realReceivers.isEmpty()) {
-                mail.setReceivers(realReceivers);
-            }
+            mail.setReceivers(realReceivers);
         }
 
         Mail savedDraft = mailRepository.save(mail);
@@ -110,31 +101,20 @@ public class DraftService {
 
     public ResponseEntity<?> editDraft(Long userId, Long id ,MailRequestDto draft, List<MultipartFile> files) {
         Mail originalMail = mailRepository.findById(id).orElse(null);
-        if (originalMail == null) {
-            return ResponseEntity.badRequest().body("Draft not found");
-        }
-        
         User user = userRepository.findById(userId).orElse(null);
         if (user == null) {
             return ResponseEntity.badRequest().body("Sender not found");
         }
-        
-        // Validate receivers only if they are provided
         List<String> receiversMails = draft.getReceiverEmails();
-        if (receiversMails != null && !receiversMails.isEmpty()) {
-            for(String receiverMail : receiversMails) {
-                if (receiverMail != null && !receiverMail.trim().isEmpty()) {
-                    User u = userRepository.findByEmail(receiverMail).orElse(null);
-                    if (u == null) {
-                        return ResponseEntity.badRequest().body("Receiver not found: " + receiverMail);
-                    }
-                    if(user.equals(u)){
-                        return ResponseEntity.badRequest().body("Can't send to the sender");
-                    }
-                }
+        for(String receiverMail : receiversMails) {
+            User u = userRepository.findByEmail(receiverMail).orElse(null);
+            if (u == null) {
+                return ResponseEntity.badRequest().body("Sender not found");
+            }
+            if(user.equals(u)){
+                return ResponseEntity.badRequest().body("Can't send to the sender");
             }
         }
-        
         if(!userId.equals(originalMail.getSender().getUserId())){
             return ResponseEntity.badRequest().body("Error: You can not send a not owned message");
         }
@@ -145,13 +125,14 @@ public class DraftService {
         List<User> realReceivers = new ArrayList<>();
         if (draft.getReceiverEmails() != null && !draft.getReceiverEmails().isEmpty()) {
             for (String receiverEmail : draft.getReceiverEmails()) {
-                if (receiverEmail != null && !receiverEmail.trim().isEmpty()) {
-                    User realReceiver = userRepository.findByEmail(receiverEmail).orElse(null);
-                    if (realReceiver == null) {
-                        return ResponseEntity.badRequest().body("Receiver not found");
-                    }
-                    realReceivers.add(realReceiver);
+                User realReceiver = userRepository.findByEmail(receiverEmail).orElse(null);
+                if (realReceiver == null) {
+                    return ResponseEntity.badRequest().body("Receiver not found");
                 }
+//                        .orElseThrow(() -> new RuntimeException("User not found"));
+
+                realReceivers.add(realReceiver);
+
             }
         }
 
@@ -159,14 +140,13 @@ public class DraftService {
         if (currentAttachments == null) {
             currentAttachments = new ArrayList<>();
         }
-        
         Mail updatedMail = originalMail.toBuilder()
-          .body(draft.getBody() != null ? draft.getBody() : originalMail.getBody())
-          .subject(draft.getSubject() != null ? draft.getSubject() : originalMail.getSubject())
+          .body(draft.getBody())
+          .subject(draft.getSubject())
           .isDraft(true)
-          .receivers(!realReceivers.isEmpty() ? realReceivers : originalMail.getReceivers())
+          .receivers(realReceivers)
           .attachments(currentAttachments)
-          .priority(draft.getPriority() != null ? draft.getPriority() : originalMail.getPriority())
+          .priority(draft.getPriority())
           .build();
 
         mailRepository.save(updatedMail);

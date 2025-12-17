@@ -54,6 +54,12 @@ public class Mail {
     )
     private Folder folder;
 
+    @ManyToOne
+    @JoinColumn(
+            name = "Label_id",
+            referencedColumnName = "labelId"
+    )
+    private Label label;
 
     @Column(
             name = "is_draft",

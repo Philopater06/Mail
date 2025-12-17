@@ -3,10 +3,6 @@ package prog2.lab4_mail.chain.handlers;
 import org.springframework.stereotype.Component;
 import prog2.lab4_mail.DTO.UserRequestDto;
 import prog2.lab4_mail.chain.AuthHandler;
-//import prog2.lab4_mail.context.AuthContext;
-
-//import mail.app.auth.chain.AuthHandler;
-//import mail.app.auth.context.AuthContext;
 
 @Component
 public class ValidateEmailHandler extends AuthHandler {
@@ -14,14 +10,14 @@ public class ValidateEmailHandler extends AuthHandler {
     
     @Override
     public boolean handle(UserRequestDto request) {
-        if (request.getEmailAddress() == null) {
-            request.setAuthenticated(false);
+        if (request.getEmail() == null) {
+            request.setIsAuthenticated(false);
             request.setErrorMSG("Enter your email");
             return false;
         }
 
-        if(!request.getEmailAddress().matches(EMAIL_PATTERN)) {
-            request.setAuthenticated(false);
+        if(!request.getEmail().matches(EMAIL_PATTERN)) {
+            request.setIsAuthenticated(false);
             request.setErrorMSG("Email must be in the format: <username>@csedmail.com");
             return false;
         }

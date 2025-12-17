@@ -48,23 +48,16 @@ public class MailService {
         if(!userId.equals(originalMail.getSender().getUserId())){
             return ResponseEntity.badRequest().body("Error: You can not send a not owned message");
         }
-        if (originalMail.getSubject() == null || originalMail.getSubject().trim().isEmpty()) {
-          return ResponseEntity.badRequest().body("Error: Subject is missing. Please edit the draft to add a subject.");
-        }
-        if (originalMail.getBody() == null || originalMail.getBody().trim().isEmpty()) {
-          return ResponseEntity.badRequest().body("Error: Message body is empty. Please edit the draft to add content.");
-        }
-
-        if (originalMail.getReceivers() == null || originalMail.getReceivers().isEmpty()){
-          return ResponseEntity.badRequest().body("Error: Select at least one receiver");
-        }
-
         Mail updatedMail = originalMail.toBuilder()
                 .isDraft(false)
                 .createdDate(LocalDateTime.now().toString())
                 .build();
 
+        if (updatedMail.getReceivers()==null){
+            return ResponseEntity.badRequest().body("Select at least one receiver");
+        }
 
+        updatedMail.setIsDraft(false);
         mailRepository.save(updatedMail);
         return ResponseEntity.ok(updatedMail);
     }
@@ -168,9 +161,5 @@ public class MailService {
     public List<Mail> getFolder(Long userId, String folder){
         return new ArrayList<>();
     }
-
-
-
-
 
 }

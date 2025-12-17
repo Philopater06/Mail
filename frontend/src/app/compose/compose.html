@@ -2,18 +2,7 @@
 <div class="compose-backdrop" (click)="onBackdropClick($event)"></div>
 <div class="compose-window">
   <div class="compose-header">
-    <span class="compose-title">{{ currentDraftId ? 'Edit Draft' : 'New Message' }}</span>
-    <div class="auto-save-status">
-      @if (autoSaveStatus() === 'saving') {
-        <span class="status-saving">💾 Saving...</span>
-      }
-      @if (autoSaveStatus() === 'saved') {
-        <span class="status-saved">✓ Saved {{ lastSavedTime() }}</span>
-      }
-      @if (autoSaveStatus() === 'error') {
-        <span class="status-error">⚠️ Save failed</span>
-      }
-    </div>
+    <span class="compose-title">New Message</span>
     <div class="header-actions">
       <button class="icon-btn" title="Minimize">−</button>
       <button class="icon-btn" title="Expand">⤢</button>
@@ -58,6 +47,9 @@
         {{ isSending() ? 'Sending...' : 'Send' }}
       </button>
       
+      <button type="button" class="btn btn-secondary" (click)="saveDraft()" [disabled]="isSending()">
+        Save Draft
+      </button>
       <button type="button" class="btn btn-secondary" (click)="close()" [disabled]="isSending()">
         Discard
       </button>

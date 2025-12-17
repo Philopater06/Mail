@@ -166,19 +166,6 @@ export class MailService {
     );
   }
 
-  deleteDraft(userId: number, mailId: number): Observable<any> {
-    console.log(`🗑️ Calling deleteDraft - MailId: ${mailId}`);
-    
-    return this.http.delete(
-      `${this.apiUrl}/draft/deleteDraft/${userId}`,
-      { body: mailId, responseType: 'text' }
-    ).pipe(
-      tap(response => {
-        console.log(`✅ deleteDraft Response:`, response);
-      })
-    );
-  }
-
   /**
    * Backend Endpoint: GET /mail/{userId}
    * Returns: List<Mail> - All inbox emails (not paginated)
