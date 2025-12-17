@@ -34,7 +34,7 @@
       "subject": "Subject",
       "body": "Email body",
       "sender": {
-        "userId": 1,
+        "userId": 3,
         "email": "user@example.com",
         "name": "User Name"
       },

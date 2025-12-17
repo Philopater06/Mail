@@ -288,9 +288,9 @@ Show Results          ← Mail[]              ← Return results
 ## 💡 Important Notes
 
 ### User ID
-Currently hardcoded to `1` in all components:
+Currently hardcoded to `3` in all components:
 ```typescript
-readonly userId = 1;
+readonly userId = 3;
 ```
 Change this based on your authentication implementation.
 

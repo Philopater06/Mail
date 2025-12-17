@@ -54,6 +54,25 @@
   font-size: 14px;
 }
 
+.auto-save-status {
+  flex: 1;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.status-saving {
+  color: #ffd700;
+}
+
+.status-saved {
+  color: #90EE90;
+}
+
+.status-error {
+  color: #ff6b6b;
+}
+
 .header-actions {
   display: flex;
   gap: 8px;

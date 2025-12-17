@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap,Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -8,8 +8,23 @@ import { Observable, tap } from 'rxjs';
 export class ComposeService {
   private apiUrl = 'http://localhost:8081';
 
+  
   private _isOpen = signal(false);
   readonly isOpen = this._isOpen.asReadonly();
+
+  // Store draft being edited
+  private _editingDraft = signal<any>(null);
+  readonly editingDraft = this._editingDraft.asReadonly();
+
+  private _refreshNeeded = new Subject<void>();
+
+  get refreshNeeded$() {
+    return this._refreshNeeded.asObservable();
+  }
+
+  notifyRefresh() {
+    this._refreshNeeded.next();
+  }
 
   constructor(private http: HttpClient) {}
 
@@ -17,8 +32,14 @@ export class ComposeService {
     this._isOpen.set(true);
   }
 
+  openWithDraft(draft: any): void {
+    this._editingDraft.set(draft);
+    this._isOpen.set(true);
+  }
+
   close(): void {
     this._isOpen.set(false);
+    this._editingDraft.set(null);
   }
 
   toggle(): void {

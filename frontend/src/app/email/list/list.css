@@ -5,6 +5,95 @@
   background: white;
 }
 
+/* Bulk Actions Toolbar */
+.bulk-actions-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #e8f0fe;
+  border-bottom: 2px solid #667eea;
+  animation: slideDown 0.2s ease;
+}
+
+.bulk-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.selected-count {
+  font-weight: 600;
+  color: #667eea;
+  font-size: 14px;
+}
+
+.bulk-clear-btn {
+  padding: 6px 12px;
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.bulk-clear-btn:hover {
+  background: #f1f3f4;
+  border-color: #667eea;
+}
+
+.bulk-action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.bulk-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bulk-btn.delete {
+  background: #f44336;
+  color: white;
+}
+
+.bulk-btn.delete:hover {
+  background: #d32f2f;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(244, 67, 54, 0.3);
+}
+
+.bulk-btn.trash {
+  background: #ff9800;
+  color: white;
+}
+
+.bulk-btn.trash:hover {
+  background: #f57c00;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
+}
+
+.bulk-btn.restore {
+  background: #4caf50;
+  color: white;
+}
+
+.bulk-btn.restore:hover {
+  background: #388e3c;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+}
+
 /* Search and Filter Section */
 .search-filter-section {
   padding: 16px;
@@ -59,6 +148,14 @@
 .sort-select:focus {
   border-color: #667eea;
 }
+
+.action-btn.edit:hover {
+  background: rgba(255, 152, 0, 0.1); /* Light Orange background on hover */
+  transform: scale(1.1);
+}
+
+
+
 
 .filter-toggle-btn {
   padding: 8px 16px;
@@ -568,6 +665,18 @@
   border-top: 1px solid #e0e0e0;
   background: white;
   min-height: 56px;
+}
+
+.select-all-container {
+  display: flex;
+  align-items: center;
+}
+
+.select-all-label {
+  margin-left: 8px;
+  font-size: 14px;
+  color: #5f6368;
+  font-weight: 500;
 }
 
 .pagination-info {

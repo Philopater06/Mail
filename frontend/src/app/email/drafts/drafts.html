@@ -1,34 +1,58 @@
 <div class="drafts-container">
-  <div class="drafts-list">
-    <div class="draft-item">
-      <div class="draft-content">
-        <div class="draft-recipients">
-          <span class="label">To:</span>
-          <span class="recipients">john@example.com, jane@example.com</span>
-        </div>
-        <div class="draft-subject">Meeting Notes</div>
-        <div class="draft-preview">Here are the notes from our last meeting...</div>
-      </div>
-      <div class="draft-meta">
-        <div class="draft-time">2 hours ago</div>
-        <span class="attachment-badge" title="1 attachment">📎 1</span>
-        <button class="delete-btn" title="Delete draft">🗑️</button>
-      </div>
-    </div>
-    
-    <div class="draft-item">
-      <div class="draft-content">
-        <div class="draft-recipients">
-          <span class="label">To:</span>
-          <span class="recipients">team@example.com</span>
-        </div>
-        <div class="draft-subject">Weekly Update</div>
-        <div class="draft-preview">This week's progress includes...</div>
-      </div>
-      <div class="draft-meta">
-        <div class="draft-time">Yesterday</div>
-        <button class="delete-btn" title="Delete draft">🗑️</button>
-      </div>
-    </div>
+  <div class="drafts-header">
+    <h2>Drafts</h2>
+    <button class="refresh-btn" (click)="loadDrafts()" [disabled]="isLoading">
+      {{ isLoading ? '🔄' : '↻' }} Refresh
+    </button>
   </div>
+
+  @if (isLoading) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading drafts...</p>
+    </div>
+  } @else if (drafts.length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">📝</div>
+      <h3>No drafts</h3>
+      <p>Your draft emails will appear here</p>
+    </div>
+  } @else {
+    <div class="drafts-list">
+      @for (draft of drafts; track draft.mailId) {
+        <div class="draft-item">
+          <div class="draft-content" (click)="openDraft(draft)">
+            <div class="draft-recipients">
+              <span class="label">To:</span>
+              <span class="recipients">{{ getRecipientsText(draft) }}</span>
+            </div>
+            <div class="draft-subject">
+              {{ draft.subject || '(No subject)' }}
+              <span class="priority-badge" [ngClass]="getPriorityClass(draft.priority)">
+                {{ getPriorityLabel(draft.priority) }}
+              </span>
+            </div>
+            <div class="draft-preview">{{ getPreviewText(draft) }}</div>
+          </div>
+          <div class="draft-meta">
+            <div class="draft-time">{{ getTimeAgo(draft.createdDate) }}</div>
+            @if (draft.attachments && draft.attachments.length > 0) {
+              <span class="attachment-badge" [title]="draft.attachments.length + ' attachment(s)'">
+                📎 {{ draft.attachments.length }}
+              </span>
+            }
+            <button class="action-btn update-btn" (click)="editDraft(draft, $event)" title="Update draft">
+              ✏️ Update
+            </button>
+            <button class="action-btn send-btn" (click)="sendDraft(draft, $event)" title="Send email">
+              ✉️ Send
+            </button>
+            <button class="action-btn delete-btn" (click)="deleteDraft(draft.mailId, $event)" title="Delete draft">
+              🗑️
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
 </div>

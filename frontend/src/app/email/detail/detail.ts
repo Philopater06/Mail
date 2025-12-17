@@ -130,6 +130,19 @@ export class DetailComponent implements OnInit {
     });
   }
 
+
+
+  editDraft() {
+  if (!this.email) return;
+
+  console.log('✏️ Opening draft for editing:', this.email.mailId);
+  
+  // We assume your ComposeService has a method to set the signal 
+  // and open the modal (e.g., openDraft, setDraft, or similar).
+  // This triggers the effect() in your Compose component.
+  this.composeService.openWithDraft(this.email);
+}
+
   /**
    * Delete email permanently
    */
@@ -144,6 +157,22 @@ export class DetailComponent implements OnInit {
         },
         error: (err) => {
           console.error('❌ Error deleting email:', err);
+        }
+      });
+    }
+  }
+
+  deleteDraft() {
+    if (!this.email) return;
+
+    if (confirm('Are you sure you want to permanently delete this draft?')) {
+      this.mailService.deleteDraft(this.userId, this.email.mailId).subscribe({
+        next: () => {
+          console.log('✅ Draft deleted permanently');
+          this.router.navigate([`/folder/${this.currentFolder}`]);
+        },
+        error: (err) => {
+          console.error('❌ Error deleting draft:', err);
         }
       });
     }
@@ -172,15 +201,21 @@ export class DetailComponent implements OnInit {
   sendDraft() {
     if (!this.email) return;
 
-    this.mailService.sendEmail(this.userId, this.email.mailId).subscribe({
-      next: () => {
-        console.log('✅ Draft sent successfully');
-        this.router.navigate(['/folder/sent']);
-      },
-      error: (err) => {
-        console.error('❌ Error sending draft:', err);
-      }
-    });
+    if (confirm('Send this email?')) {
+      this.mailService.sendEmail(this.userId, this.email.mailId).subscribe({
+        next: () => {
+          console.log('✅ Draft sent successfully');
+          alert("Email sent successfully!");
+          this.router.navigate(['/folder/sent']);
+        },
+        error: (err) => {
+          console.error('❌ Error sending draft:', err);
+          const backendMessage = err.error || err.message || 'Unknown error occurred';
+          
+          alert(backendMessage); 
+        }
+      });
+    }
   }
 
   /**
