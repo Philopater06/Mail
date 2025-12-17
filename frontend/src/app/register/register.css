@@ -80,10 +80,11 @@
   cursor: not-allowed;
 }
 
-.error-text {
-  color: #ea4335;
-  font-size: 12px;
-  margin-top: 4px;
+.error-msg {
+  color: red;
+  font-size: 0.85rem;
+  display: block;
+  margin-top: 5px;
 }
 
 .success-message {

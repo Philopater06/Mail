@@ -2,11 +2,6 @@ package prog2.lab4_mail.chain;
 
 import org.springframework.stereotype.Component;
 
-//import mail.app.auth.chain.handlers.PasswordStrengthHandler;
-//import mail.app.auth.chain.handlers.ValidateEmailExistence;
-//import mail.app.auth.chain.handlers.ValidateEmailHandler;
-//import mail.app.auth.chain.handlers.ValidatePasswordHandler;
-//import mail.app.auth.chain.handlers.ValidateUniqueEmailHandler;
 import prog2.lab4_mail.chain.handlers.*;
 
 @Component

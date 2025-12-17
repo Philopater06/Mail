@@ -3,9 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 
 export interface UserRequestDto {
+  fullName?: string;
   emailAddress: string;
   password: string;
-  fullName?: string;
+  isAuthenticated?: boolean;
+  errorMSG?: string;
+  userId?: number;
 }
 
 export interface User {

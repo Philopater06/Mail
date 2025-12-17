@@ -15,4 +15,6 @@ public interface LabelRepository extends JpaRepository<Label, Long> {
   Optional<Label> findByUser_UserIdAndLabelName(Long userId, String labelName);
 
   boolean existsByUser_UserIdAndLabelName(Long userId, String labelName);
+
+  boolean existsByUser_UserIdAndMail_MailId(Long userId, Long mailId);
 }

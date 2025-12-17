@@ -61,7 +61,20 @@ public class LabelController {
   @GetMapping("/mails")
   public List<Mail> getMailsByLabel(@RequestParam Long userId, @RequestParam String name) {
     return labelService.getLabelMails(userId, name);
+  }
 
+  @PutMapping("/{labelId}")
+  public ResponseEntity<?> renameLabel(
+    @PathVariable Long labelId,
+    @RequestBody LabelRequestDto request
+  ) {
+    return labelService.renameLabel(request.getUserId(), labelId, request.getName());
+  }
+
+  @DeleteMapping("/{labelId}/mails/{mailId}")
+  public ResponseEntity<?> deleteMailFromLabel(@PathVariable Long labelId, @PathVariable Long mailId, @RequestParam Long userId) {
+    Mail mail = mailService.getMailById(mailId);
+    return labelService.deleteMailFromLabel(userId, labelId, mail);
   }
 
 }

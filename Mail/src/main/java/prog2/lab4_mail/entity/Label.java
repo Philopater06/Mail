@@ -19,7 +19,8 @@ public class Label {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long labelId;
-  @Column(name = "label_name", nullable = false)
+
+  @Column(name = "label_name", nullable = false,unique = true)
   private String labelName;
 
   @ManyToOne

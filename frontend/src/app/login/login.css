@@ -43,6 +43,13 @@
   gap: 20px;
 }
 
+.error-text-main {
+  color: red;
+  font-size: 14px;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
 .form-group {
   display: flex;
   flex-direction: column;

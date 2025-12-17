@@ -16,13 +16,13 @@ public class UserController {
     private UserService userService;
 
     @PostMapping("/register")
-    public  ResponseEntity<?>  addUser(@RequestBody UserRequestDto userDto) {
-        return userService.addUser(userDto);
+    public  ResponseEntity<?> addUser(@RequestBody UserRequestDto userDto) {
+        return userService.signUp(userDto);
     }
 
     @PostMapping("/login")
     public  ResponseEntity<?> login(@RequestBody UserRequestDto userDto) {
-        return userService.login(userDto);
+        return userService.Login(userDto);
     }
 
     @DeleteMapping("/deleteUser")

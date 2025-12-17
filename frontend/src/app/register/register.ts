@@ -19,23 +19,41 @@ export class RegisterComponent {
   registerForm = this.fb.group({
     name: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]]
+    password: ['', [Validators.required, Validators.minLength(8)]]
   });
 
   isLoading = false;
 
-  /**
-   * Calls backend endpoint: POST /user/register
-   * Body: { name, email, password }
-   * Returns: Created user object or error message
-   */
+  backendNameError: string | null = '';
+  backendEmailError: string | null = '';
+  backendPasswordError: string | null = '';
+
   onRegister(): void {
+    console.log('🔹 1. Register Button Clicked');
+
+    // Reset backend errors
+    this.clearBackendErrors();
+
+    // Log form validity
+    console.log('🔹 2. Form Valid?', this.registerForm.valid);
+    console.log('🔹 3. Form Values:', this.registerForm.value);
+
     if (this.registerForm.invalid) {
-      alert('Please fill in all fields correctly. Password must be at least 6 characters.');
-      return;
+      console.error('❌ Form is INVALID');
+
+      Object.keys(this.registerForm.controls).forEach(field => {
+        const control = this.registerForm.get(field);
+        if (control?.invalid) {
+          console.error(`❌ Field "${field}" Errors:`, control.errors);
+        }
+      });
+
+      return; // Stop execution
     }
 
     this.isLoading = true;
+    console.log('🔹 4. Calling Register Service...');
+
     const formValue = this.registerForm.value;
 
     this.userService.register({
@@ -44,18 +62,59 @@ export class RegisterComponent {
       password: formValue.password!
     }).subscribe({
       next: (response) => {
-        console.log('✅ Registration successful:', response);
         this.isLoading = false;
-        alert('Registration successful! Please login.');
-        // Navigate to login page
-        this.router.navigate(['/login']);
+
+        console.log('✅ 5. Service Responded:', response);
+
+        if (response.isAuthenticated) {
+          console.log('✅ Registration SUCCESS');
+
+          localStorage.setItem(
+            'user',
+            response.userId
+          );
+
+          this.router.navigate(['/folder/inbox']);
+        } else {
+          console.warn('⚠️ Registration Rejected:', response.errorMSG);
+          this.parseBackendError(response.errorMSG);
+        }
       },
       error: (error) => {
-        console.error('❌ Registration failed:', error);
         this.isLoading = false;
-        const errorMsg = typeof error.error === 'string' ? error.error : error.error?.message;
-        alert(errorMsg || 'Registration failed. Email may already be in use.');
+        console.error('❌ 5. HTTP ERROR:', error);
+
+        if (error.error) {
+          console.error('❌ Backend Error Body:', error.error);
+        }
       }
     });
+  }
+
+  private parseBackendError(msg: string | undefined): void {
+    if (!msg) {
+      console.warn('⚠️ Backend returned empty error message');
+      return;
+    }
+
+    console.warn('⚠️ Backend Validation Error:', msg);
+
+    const lowerMsg = msg.toLowerCase();
+
+    if (lowerMsg.includes('email')) {
+      this.backendEmailError = msg;
+    } else if (lowerMsg.includes('password')) {
+      this.backendPasswordError = msg;
+    } else if (lowerMsg.includes('name')) {
+      this.backendNameError = msg;
+    } else {
+      console.warn('⚠️ Unclassified backend error:', msg);
+    }
+  }
+
+  private clearBackendErrors(): void {
+    this.backendNameError = null;
+    this.backendEmailError = null;
+    this.backendPasswordError = null;
   }
 }

@@ -22,35 +22,46 @@ export class LoginComponent {
   });
 
   isLoading = false;
+  backendError: string = ''; // Store the error message here
 
   onLogin(): void {
+    // 1. Verify button click
+    console.log('🔹 1. Button Clicked'); 
+
+    // 2. Check Form Validity
+    console.log('🔹 2. Form Valid?', this.loginForm.valid);
+    console.log('🔹 3. Form Values:', this.loginForm.value);
+
     if (this.loginForm.invalid) {
-      alert('Please fill in all fields correctly.');
+      console.error('❌ Form is invalid. Errors:', this.loginForm.controls['email'].errors);
+      this.backendError = "Please fill in all fields correctly.";
       return;
     }
 
     this.isLoading = true;
-    const formValue = this.loginForm.value;
+    console.log('🔹 4. Calling Service...');
 
     this.userService.login({
-      emailAddress: formValue.email!,
-      password: formValue.password!
+      emailAddress: this.loginForm.value.email!,
+      password: this.loginForm.value.password!
     }).subscribe({
       next: (response) => {
-        console.log('✅ Login successful:', response);
-        // Store user data in localStorage - backend returns UserRequestDto
-        localStorage.setItem('userEmail', response.emailAddress || formValue.email!);
-        localStorage.setItem('userName', response.fullName || '');
+        console.log('✅ 5. Service Responded:', response);
         this.isLoading = false;
-        // Navigate to inbox
-        this.router.navigate(['/folder/inbox']);
+
+        if (response.isAuthenticated) {
+          console.log('✅ Authorized! Navigating...');
+          localStorage.setItem('user', response.userId);
+          this.router.navigate(['/folder/inbox']);
+        } else {
+          console.warn('⚠️ Login Rejected:', response.errorMSG);
+          this.backendError = response.errorMSG || 'Invalid Credentials';
+        }
       },
       error: (error) => {
-        console.error('❌ Login failed:', error);
-        this.router.navigate(['/register']);
+        console.error('❌ 5. HTTP Error:', error);
         this.isLoading = false;
-        const errorMsg = typeof error.error === 'string' ? error.error : error.error?.message;
-        alert(errorMsg || 'Login failed. Please check your credentials.');
+        this.backendError = 'Server connection failed.';
       }
     });
   }

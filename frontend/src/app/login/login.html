@@ -3,38 +3,39 @@
     <div class="login-header">
       <h1 class="login-title">Mail</h1>
       <p class="login-subtitle">Sign in to your account</p>
+      
+      <p *ngIf="backendError" class="error-text" style="color: red; font-weight: bold;"> 
+        {{ backendError }} 
+      </p>
     </div>
 
-    <form class="login-form">
-      <!-- Email Input -->
+    <form class="loginForm" [formGroup]="loginForm" (ngSubmit)="onLogin()">
+      
       <div class="form-group">
-        <label for="email" class="form-label">Email</label>
-        <input
-          id="email"
-          type="email"
+        <label class="form-label">Email</label>
+        <input type="email"
+          formControlName="email"
+          (input)="backendError = ''"
           class="form-input"
-          placeholder="you@example.com"
+          placeholder="you@csedmail.com"
           required />
       </div>
 
-      <!-- Password Input -->
       <div class="form-group">
-        <label for="password" class="form-label">Password</label>
-        <input
-          id="password"
-          type="password"
+        <label class="form-label">Password</label>
+        <input type="password"
+          formControlName="password"
+          (input)="backendError = ''"
           class="form-input"
           placeholder="••••••••"
           required />
       </div>
 
-      <!-- Submit Button -->
-      <button type="submit" class="btn btn-primary btn-login">
-        Sign In
+      <button type="submit" class="btn-login" [disabled]="isLoading">
+        {{ isLoading ? 'Signing In...' : 'Sign In' }}
       </button>
     </form>
 
-    <!-- Register Link -->
     <div class="register-link">
       <p>Don't have an account? <a href="/register">Create one here</a></p>
     </div>

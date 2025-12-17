@@ -96,10 +96,15 @@ public class LabelService {
       return ResponseEntity.badRequest().body("Mail not found");
     }
 
-    if (!mail.getLabel().contains(label)) {
-      mail.getLabel().add(label);
+    if (labelRepository.existsByUser_UserIdAndMail_MailId( userId, mail.getMailId())) {
+      return ResponseEntity.badRequest().body("Mail already exists in this label");
     }
 
+    if (mail.getLabel().contains(label)) {
+      return ResponseEntity.badRequest().body("Mail already exists in this folder");
+    }
+
+    mail.getLabel().add(label);
     mailRepository.save(mail);
     return ResponseEntity.ok(mail);
   }
@@ -152,5 +157,48 @@ public class LabelService {
     }
 
     return label.getMail();
+  }
+
+  @Transactional
+  public ResponseEntity<?> renameLabel(Long userId, Long labelId, String newLabelName){
+    Label label = labelRepository.findById(labelId).orElse(null);
+    if (label == null) {
+      return ResponseEntity.badRequest().body("Label not found");
+    }
+    if(!label.getUser().getUserId().equals(userId)){
+      return ResponseEntity.badRequest().body("You do not own this label");
+    }
+    if (labelRepository.existsByUser_UserIdAndLabelName(userId, newLabelName)) {
+      return ResponseEntity.badRequest().body("There exists already label with this name");
+    }
+    label.setLabelName(newLabelName);
+    labelRepository.save(label);
+    return ResponseEntity.ok(label);
+  }
+
+  @Transactional
+  public ResponseEntity<?> deleteMailFromLabel(Long userId,Long labelId, Mail mail) {
+
+    Label label = labelRepository.findById(labelId).orElse(null);
+
+    if (label == null) {
+      return ResponseEntity.badRequest().body("Label not found");
+    }
+
+    if (!label.getUser().getUserId().equals(userId)) {
+      return ResponseEntity.badRequest().body("Access denied: You do not own this label");
+    }
+
+    if (mail == null) {
+      return ResponseEntity.badRequest().body("Mail not found");
+    }
+
+    if (!mail.getLabel().contains(label)) {
+      return ResponseEntity.badRequest().body("Mail is not in this folder");
+    }
+
+    mail.getLabel().remove(label);
+    mailRepository.save(mail);
+    return ResponseEntity.ok(mail);
   }
 }

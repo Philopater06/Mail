@@ -5,25 +5,30 @@
       <p>Join our mail service today</p>
     </div>
 
-    <form>
+    <form [formGroup]="registerForm" (ngSubmit)="onRegister()">
       <div class="form-group">
-        <label for="name">Full Name</label>
-        <input type="text" id="name" name="name" placeholder="Enter your full name" />
+        <label>Full Name</label>
+        <input type="text" formControlName="name" placeholder= "Enter Your Name" (input)="backendNameError= ''">
+        <span *ngIf="backendNameError" class="error-msg"> {{ backendNameError }} </span>
+
       </div>
 
       <div class="form-group">
-        <label for="email">Email Address</label>
-        <input type="email" id="email" name="email" placeholder="<username>@csedmail.com" />
+        <label>Email Address</label>
+        <input type="email" formControlName="email" placeholder="<username>@csedmail.com" (input)="backendEmailError= ''"/>
+        <span *ngIf="backendEmailError" class="error-msg"> {{ backendEmailError }} </span>
       </div>
 
       <div class="form-group">
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" placeholder="Enter password (min. 8 characters)" />
+        <label>Password</label>
+        <input type="password" formControlName="password" placeholder="Enter password (min. 8 characters)" (input)="backendPasswordError= ''"/>
+        <span *ngIf="backendPasswordError" class="error-msg"> {{ backendPasswordError }} </span>
+
       </div>
 
       <div class="form-group">
-        <label for="confirmPassword">Confirm Password</label>
-        <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password" />
+        <label>Confirm Password</label>
+        <input type="password" placeholder="Confirm your password" />
       </div>
 
       <button type="submit" class="register-btn">

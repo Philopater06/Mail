@@ -2,15 +2,12 @@ package prog2.lab4_mail.chain.handlers;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-//import prog2.lab4_mail.DTO.MailRequestDto;
 import prog2.lab4_mail.DTO.UserRequestDto;
 import prog2.lab4_mail.chain.AuthHandler;
-//import prog2.lab4_mail.context.AuthContext;
 import prog2.lab4_mail.repository.UserRepository;
+import prog2.lab4_mail.entity.User;
 
-//import mail.app.auth.chain.AuthHandler;
-//import mail.app.auth.context.AuthContext;
-//import mail.app.auth.repository.mailUserRepository;
+import java.util.Optional;
 
 @Component
 public class ValidateEmailExistence extends AuthHandler {
@@ -19,13 +16,17 @@ public class ValidateEmailExistence extends AuthHandler {
 
     @Override
     public boolean handle(UserRequestDto request) {
-        if (userRepository.findByEmail((request.getEmailAddress()))!=null){
-            request.setAuthenticated(false);
+        System.out.println(this.getClass().getSimpleName() + " EMAIL=" + request.getEmail());
+        Optional<User> userOpt = userRepository.findByEmail(request.getEmail());
+            
+        if (userOpt.isEmpty()) {
+            request.setIsAuthenticated(false);
             request.setErrorMSG("Email does not exist");
             return false;
         }
-
+        
         return handleNext(request);
+        
     }
     
 }
