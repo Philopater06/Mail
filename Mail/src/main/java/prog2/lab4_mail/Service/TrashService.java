@@ -71,15 +71,24 @@ public class TrashService {
         }
         User user = userRepository.findByUserId(userId);
         List<TrashItem> trashMails = user.getTrash();
+
+        // Use iterator to safely remove items while iterating
+        TrashItem itemToRemove = null;
         for(TrashItem trashMail:trashMails){
             if(trashMail.getMail().equals(mail)){
-                trashMails.remove(trashMail);
-                user.setTrash(trashMails);
-                trashItemRepository.delete(trashMail);
-                userRepository.save(user);
-                return ResponseEntity.ok("mail is now restored");
+                itemToRemove = trashMail;
+                break;
             }
         }
+
+        if(itemToRemove != null){
+            trashMails.remove(itemToRemove);
+            user.setTrash(trashMails);
+            trashItemRepository.delete(itemToRemove);
+            userRepository.save(user);
+            return ResponseEntity.ok("mail is now restored");
+        }
+
         return ResponseEntity.ok("mail is not in the trash");
 
     }
@@ -87,16 +96,21 @@ public class TrashService {
     public List<TrashItem> getTrash(Long userId){
         User user = userRepository.findByUserId(userId);
         List<TrashItem> trash =user.getTrash();
-        LocalDateTime thirtyDaysAgo = LocalDateTime.now().minusSeconds(30);
+        LocalDateTime thirtyDaysAgo = LocalDateTime.now().minusDays(30);
+
+        // Use a list to collect items to remove (avoid ConcurrentModificationException)
+        List<TrashItem> itemsToRemove = new ArrayList<>();
         for(TrashItem item:trash){
             LocalDateTime dateToCheck = LocalDateTime.parse(item.getDeletedDate());
             if(dateToCheck.isBefore(thirtyDaysAgo)){
                 mailService.deleteEmail(userId, item.getMail().getMailId());
-                trash.remove(item);
+                itemsToRemove.add(item);
                 trashItemRepository.delete(item);
-
             }
         }
+
+        // Remove all expired items at once
+        trash.removeAll(itemsToRemove);
         userRepository.save(user);
         return trash;
 

@@ -162,6 +162,22 @@ export class DetailComponent implements OnInit {
     }
   }
 
+  deleteDraft() {
+    if (!this.email) return;
+
+    if (confirm('Are you sure you want to permanently delete this draft?')) {
+      this.mailService.deleteDraft(this.userId, this.email.mailId).subscribe({
+        next: () => {
+          console.log('✅ Draft deleted permanently');
+          this.router.navigate([`/folder/${this.currentFolder}`]);
+        },
+        error: (err) => {
+          console.error('❌ Error deleting draft:', err);
+        }
+      });
+    }
+  }
+
   /**
    * Restore email from trash
    */
