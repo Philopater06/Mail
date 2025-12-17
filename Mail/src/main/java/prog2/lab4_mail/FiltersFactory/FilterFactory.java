@@ -4,11 +4,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import prog2.lab4_mail.Interfaces.FiltersFactory;
 import prog2.lab4_mail.Service.DraftService;
+import prog2.lab4_mail.Service.LabelService;
 import prog2.lab4_mail.Service.MailService;
 import prog2.lab4_mail.Service.TrashService;
-import prog2.lab4_mail.entity.Mail;
 
-import java.util.List;
 @Component
 public class FilterFactory {
 
@@ -21,7 +20,10 @@ public class FilterFactory {
     @Autowired
     private TrashService trashService;
 
-    public FiltersFactory filtering(String name){
+    @Autowired
+    private LabelService labelService;
+
+  public FiltersFactory filtering(String name){
 
         if(name.equalsIgnoreCase("draft")){
             return new FilterDraft(draftService);
@@ -34,7 +36,7 @@ public class FilterFactory {
         }else if(name.equalsIgnoreCase("trash")){
             return new FilterTrash(trashService);
         }else{
-            return new FilterFolder(mailService,name);
+            return new FilterLabel(labelService,name);
         }
     }
 }

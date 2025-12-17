@@ -11,6 +11,8 @@ export class ComposeService {
   
   private _isOpen = signal(false);
   readonly isOpen = this._isOpen.asReadonly();
+  private _recipientEmail = signal<string | null>(null);
+  readonly recipientEmail = this._recipientEmail.asReadonly();
 
   // Store draft being edited
   private _editingDraft = signal<any>(null);
@@ -28,7 +30,11 @@ export class ComposeService {
 
   constructor(private http: HttpClient) {}
 
-  open(): void {
+  open(recipientEmail?: string): void {
+    console.log('📬 ComposeService.open with', recipientEmail);
+    // Force signal update even if same email is clicked again
+    this._recipientEmail.set(null);
+    this._recipientEmail.set(recipientEmail ?? null);
     this._isOpen.set(true);
   }
 
@@ -38,6 +44,7 @@ export class ComposeService {
   }
 
   close(): void {
+    this._recipientEmail.set(null);
     this._isOpen.set(false);
     this._editingDraft.set(null);
   }

@@ -1,4 +1,4 @@
-import { Component, inject,effect, signal, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject,effect, signal, OnDestroy, OnInit,ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ComposeService } from '../Services/compose.service';
 import { MailService } from '../Services/mail.service';
@@ -19,6 +19,7 @@ export class Compose implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
 
 
+
   // Auto-save state
   private autoSaveSubject = new Subject<void>();
   protected currentDraftId: number | null = null;
@@ -28,6 +29,40 @@ export class Compose implements OnInit, OnDestroy {
 
 
   constructor() {
+     /**
+     * REACTIVE PREFILL LOGIC
+     * Using effect in constructor to ensure it catches the very first signal update.
+     */
+    effect(() => {
+      const isOpen = this.composeService.isOpen();
+      const recipient = this.composeService.recipientEmail();
+
+      if (isOpen && recipient) {
+        // Use setTimeout to push the form update to the next tick,
+        // ensuring the Reactive Form is fully ready to be patched.
+        setTimeout(() => {
+          const current = (this.composeForm.value.receiverEmails ?? '').trim();
+          const next = recipient.trim();
+
+          const list = current
+            ? current.split(',').map(e => e.trim()).filter(e => e)
+            : [];
+
+          if (!list.includes(next)) {
+            list.push(next);
+          }
+
+          const updated = list.join(', ');
+          
+          this.composeForm.patchValue({ 
+            receiverEmails: updated 
+          }, { emitEvent: false });
+          
+          this.cdr.detectChanges();
+        });
+      }
+    });
+
     effect(() => {
       const draft = this.composeService.editingDraft();
       
@@ -61,17 +96,25 @@ export class Compose implements OnInit, OnDestroy {
     return null;
   }
 
+  private cdr = inject(ChangeDetectorRef);
+
+  // Form definition
   composeForm = this.fb.group({
-    receiverEmails: ['', [this.multipleEmailsValidator.bind(this)]],
-    subject: [''],
-    body: [''],
-    priority: [2] // Default priority: Normal
+    receiverEmails: ['', [Validators.required, this.multipleEmailsValidator.bind(this)]],
+    subject: ['', Validators.required],
+    body: ['', Validators.required],
+    priority: [2]
   });
 
   selectedFiles: File[] = [];
   isSending = signal(false);
 
   ngOnInit(): void {
+        // Initial check if opened with a recipient
+    const initialRecipient = this.composeService.recipientEmail();
+    if (initialRecipient) {
+      this.composeForm.patchValue({ receiverEmails: initialRecipient }, { emitEvent: false });
+    }
     // Set up auto-save with 0.5-second debounce
     this.autoSaveSubject.pipe(
       debounceTime(500),
@@ -241,7 +284,6 @@ export class Compose implements OnInit, OnDestroy {
   }
 
   onBackdropClick(event: MouseEvent): void {
-    // Close only if clicking directly on the backdrop
     if ((event.target as HTMLElement).classList.contains('compose-backdrop')) {
       this.close();
     }
@@ -307,6 +349,8 @@ export class Compose implements OnInit, OnDestroy {
       body: formValue.body,
       priority: formValue.priority ?? 2,
       isDraft: true
+      priority: formValue.priority ?? 2,
+      isDraft: true
     };
 
     console.log('📤 Sending email...');
@@ -365,5 +409,14 @@ export class Compose implements OnInit, OnDestroy {
         alert('Failed to send email: ' + (sendError.error?.message || sendError.message));
       }
     });
+  }
+    private getFormErrors(): string[] {
+    const errors: string[] = [];
+    const ctrl = this.composeForm.get('receiverEmails');
+    if (ctrl?.hasError('required')) errors.push('- Recipients are required');
+    if (ctrl?.hasError('invalidEmail')) errors.push('- Invalid email address');
+    if (this.composeForm.get('subject')?.hasError('required')) errors.push('- Subject is required');
+    if (this.composeForm.get('body')?.hasError('required')) errors.push('- Message is required');
+    return errors;
   }
 }
