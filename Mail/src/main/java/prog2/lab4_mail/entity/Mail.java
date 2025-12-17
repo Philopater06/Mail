@@ -16,65 +16,74 @@ import java.util.List;
 @Builder(toBuilder = true)
 public class Mail {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long mailId;
-    @ManyToOne(
-            fetch = FetchType.LAZY
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long mailId;
+  @ManyToOne(
+    fetch = FetchType.LAZY
+  )
+  @JoinColumn(
+    name = "sender_id",
+    referencedColumnName = "userId"
+  )
+  @JsonIgnore
+  private User sender;
+  private String subject;
+  private String body;
+  @ManyToMany(
+    fetch = FetchType.LAZY
+  )
+  @JoinTable(
+    name = "mail_receiver_map",
+    joinColumns = @JoinColumn(
+      name = "mail_id",
+      referencedColumnName = "mailId"
+    ),
+    inverseJoinColumns = @JoinColumn(
+      name = "receiver_id",
+      referencedColumnName = "userId"
     )
-    @JoinColumn(
-            name = "sender_id",
-            referencedColumnName = "userId"
+  )
+  private List<User> receivers;
+
+
+  @ManyToMany(
+    fetch = FetchType.LAZY
+  )
+  @JoinTable(
+    name = "mail_label_map",
+    joinColumns = @JoinColumn(
+      name = "mail_id",
+      referencedColumnName = "mailId"
+    ),
+    inverseJoinColumns = @JoinColumn(
+      name = "label_id",
+      referencedColumnName = "labelId"
     )
+  )
+  @JsonIgnore
+  private List<Label> label;
 
-    private User sender;
-    private String subject;
-    private String body;
-    @ManyToMany(
-            fetch = FetchType.LAZY
-    )
-    @JoinTable(
-            name = "mail_receiver_map",
-            joinColumns = @JoinColumn(
-                    name = "mail_id",
-                    referencedColumnName = "mailId"
-            ),
-            inverseJoinColumns = @JoinColumn(
-                    name = "receiver_id",
-                    referencedColumnName = "userId"
-            )
-    )
-    private List<User> receivers;
+  @Column(
+    name = "is_draft",
+    nullable = false
+  )
+  private Boolean isDraft;
+
+  @Column(nullable = false)
+  private String createdDate;
+
+  @Builder.Default
+  @Column(columnDefinition = "bigint default 1")
+  private Long priority = 1L;
 
 
-    @ManyToOne
-    @JoinColumn(
-            name = "folder_id",
-            referencedColumnName = "folderId"
-    )
-    private Folder folder;
-
-
-    @Column(
-            name = "is_draft",
-            nullable = false
-    )
-    private Boolean isDraft;
-
-    @Column(nullable = false)
-    private String createdDate;
-
-    @Builder.Default
-    @Column(columnDefinition = "bigint default 1")
-    private Long priority = 1L;
-
-
-    @OneToMany(
-            mappedBy = "mail",
-            cascade = CascadeType.ALL,
-            fetch = FetchType.LAZY
-    )
-    private List<Attachment> attachments;
+  @OneToMany(
+    mappedBy = "mail",
+    cascade = CascadeType.ALL,
+    fetch = FetchType.LAZY
+  )
+  private List<Attachment> attachments;
 
 
 }
