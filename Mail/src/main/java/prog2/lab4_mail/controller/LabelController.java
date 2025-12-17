@@ -16,6 +16,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/labels")
+@CrossOrigin(origins = "http://localhost:4200")
 @RequiredArgsConstructor
 public class LabelController {
 
@@ -75,6 +76,11 @@ public class LabelController {
   public ResponseEntity<?> deleteMailFromLabel(@PathVariable Long labelId, @PathVariable Long mailId, @RequestParam Long userId) {
     Mail mail = mailService.getMailById(mailId);
     return labelService.deleteMailFromLabel(userId, labelId, mail);
+  }
+
+  @GetMapping("/all")
+  public List<Label> getAllLabels(@RequestParam Long userId) {
+    return labelService.getAllLabels(userId);
   }
 
 }

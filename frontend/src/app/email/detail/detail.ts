@@ -4,6 +4,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MailService, Mail, User } from '../../Services/mail.service';
 import { TrashService } from '../../Services/trash.service';
 import { ComposeService } from '../../Services/compose.service';
+import { LabelService } from '../../Services/label.service';
+import { Label } from '../../models/label.model';
 import { timeout, catchError, of } from 'rxjs';
 
 @Component({
@@ -17,6 +19,7 @@ export class DetailComponent implements OnInit {
   private mailService = inject(MailService);
   private trashService = inject(TrashService);
   private composeService = inject(ComposeService);
+  private labelService = inject(LabelService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
@@ -24,18 +27,32 @@ export class DetailComponent implements OnInit {
   email: Mail | null = null;
   isLoading = true;
   currentFolder = 'inbox';
+  labels: Label[] = [];
+  mailHasLabel = false;
 
-  readonly userId = 1;
+  readonly userId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!, 10) : 1;
 
   ngOnInit() {
     // Get email ID from route params
     this.route.paramMap.subscribe(params => {
       const emailId = params.get('id');
       const mailbox = params.get('mailbox');
+      const labelName = params.get('labelName');
       
       if (emailId) {
-        this.currentFolder = mailbox || 'inbox';
+        this.currentFolder = labelName || mailbox || 'inbox';
+        this.mailHasLabel = !!labelName;
         this.loadEmailDetails(parseInt(emailId));
+      }
+    });
+    
+    // Load labels
+    this.labelService.getAllLabels(this.userId).subscribe({
+      next: (labels) => {
+        this.labels = labels;
+      },
+      error: (err) => {
+        console.error('Failed to load labels:', err);
       }
     });
   }
@@ -222,8 +239,14 @@ export class DetailComponent implements OnInit {
    * Navigate back to list
    */
   goBack() {
-    this.router.navigate([`/folder/${this.currentFolder}`]);
-     this.cdr.detectChanges();
+    if (this.mailHasLabel) {
+      // Navigate back to label view
+      this.router.navigate(['/label', this.currentFolder]);
+    } else {
+      // Navigate back to folder view
+      this.router.navigate([`/folder/${this.currentFolder}`]);
+    }
+    this.cdr.detectChanges();
   }
 
   getPriorityLabel(priority: number): string {
@@ -294,6 +317,122 @@ export class DetailComponent implements OnInit {
       error: (err) => {
         console.error('❌ Error downloading attachment:', err);
         alert('Failed to download attachment');
+      }
+    });
+  }
+
+  addToLabel() {
+    if (!this.email || this.labels.length === 0) {
+      alert('No labels available. Please create a label first.');
+      return;
+    }
+
+    const systemFolders = ['inbox', 'sent', 'draft', 'trash', 'received'];
+    const isInSystemFolder = systemFolders.includes(this.currentFolder);
+
+    if (this.mailHasLabel) {
+      // Email is in a label - move to another label
+      this.moveToLabel();
+      return;
+    }
+
+    if (isInSystemFolder) {
+      this.addMailToLabel();
+    }
+  }
+
+  private moveToLabel() {
+    // Filter out the current label
+    const otherLabels = this.labels.filter(l => l.labelName !== this.currentFolder);
+    
+    if (otherLabels.length === 0) {
+      alert('No other labels available to move to.');
+      return;
+    }
+
+    const labelOptions = otherLabels.map((l, i) => `${i + 1}. ${l.labelName}`).join('\n');
+    const selection = prompt(`Move to which label?\n\n${labelOptions}\n\nEnter number or name:`);
+    
+    if (!selection) return;
+
+    let targetLabel: Label | undefined;
+    const num = parseInt(selection);
+    if (!isNaN(num) && num > 0 && num <= otherLabels.length) {
+      targetLabel = otherLabels[num - 1];
+    } else {
+      targetLabel = otherLabels.find(l => l.labelName.toLowerCase() === selection.toLowerCase());
+    }
+
+    if (!targetLabel) {
+      alert('Invalid label selected');
+      return;
+    }
+
+    // Find the current label object
+    const currentLabel = this.labels.find(l => l.labelName === this.currentFolder);
+    if (!currentLabel) {
+      alert('Current label not found');
+      return;
+    }
+
+    const request = {
+      mailId: this.email!.mailId,
+      oldLabelId: currentLabel.labelId,
+      newLabelId: targetLabel.labelId
+    };
+
+    this.labelService.moveMailToLabel(this.userId, request).subscribe({
+      next: () => {
+        alert(`Email moved from "${this.currentFolder}" to "${targetLabel!.labelName}"`);
+        this.router.navigate(['/label', targetLabel!.labelName]);
+      },
+      error: (err) => {
+        let errorMsg = 'Failed to move email';
+        if (typeof err.error === 'string') {
+          errorMsg = err.error;
+        } else if (err.error?.message) {
+          errorMsg = err.error.message;
+        } else if (err.message) {
+          errorMsg = err.message;
+        }
+        alert(errorMsg);
+      }
+    });
+  }
+
+  private addMailToLabel() {
+    const labelOptions = this.labels.map((l, i) => `${i + 1}. ${l.labelName}`).join('\n');
+    const selection = prompt(`Select a label:\n\n${labelOptions}\n\nEnter number or name:`);
+    
+    if (!selection) return;
+
+    let label: Label | undefined;
+    const num = parseInt(selection);
+    if (!isNaN(num) && num > 0 && num <= this.labels.length) {
+      label = this.labels[num - 1];
+    } else {
+      label = this.labels.find(l => l.labelName.toLowerCase() === selection.toLowerCase());
+    }
+
+    if (!label) {
+      alert('Invalid label selected');
+      return;
+    }
+
+    this.labelService.addMailToLabel(this.userId, label.labelId, this.email!.mailId).subscribe({
+      next: () => {
+        alert(`Email added to label "${label!.labelName}"`);
+      },
+      error: (err) => {
+        let errorMsg = 'Failed to add email to label';
+        if (typeof err.error === 'string') {
+          errorMsg = err.error;
+        } else if (err.error?.message) {
+          errorMsg = err.error.message;
+        } else if (err.message) {
+          errorMsg = err.message;
+        }
+        alert(errorMsg);
       }
     });
   }

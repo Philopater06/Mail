@@ -149,6 +149,7 @@ public class LabelService {
     return ResponseEntity.ok("Mail moved to new label successfully");
   }
 
+
   @Transactional
   public List<Mail> getLabelMails(Long userId, String labelName){
     Label label = labelRepository.findByUser_UserIdAndLabelName(userId, labelName).orElse(null);
@@ -156,7 +157,15 @@ public class LabelService {
       return new ArrayList<>();
     }
 
-    return label.getMail();
+    List<Mail> mails = label.getMail();
+    if (mails == null) {
+      return new ArrayList<>();
+    }
+
+    // Force initialization of the collection
+    mails.size();
+
+    return new ArrayList<>(mails);
   }
 
   @Transactional
@@ -200,5 +209,9 @@ public class LabelService {
     mail.getLabel().remove(label);
     mailRepository.save(mail);
     return ResponseEntity.ok(mail);
+  }
+
+  public List<Label> getAllLabels(Long userId) {
+    return labelRepository.findByUser_UserId(userId);
   }
 }

@@ -3,23 +3,28 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ComposeService } from '../Services/compose.service';
 import { ContactService, Contact, ContactRequestDto } from '../Services/contact.service';
+import { LabelService } from '../Services/label.service';
+import { Label } from '../models/label.model';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
   templateUrl: './sidebar.html',
   styleUrls: ['./sidebar.css'],
-  imports: [CommonModule, RouterModule] // 2. Add RouterModule here
+  imports: [CommonModule, RouterModule]
 })
 export class SidebarComponent implements OnInit {
   protected readonly composeService = inject(ComposeService);
   private readonly contactService = inject(ContactService);
+  private readonly labelService = inject(LabelService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   contacts: Contact[] = [];
+  labels: Label[] = [];
   loadingContacts = false;
+  loadingLabels = false;
   error?: string;
-  userId = 5;
+  userId = 1;
 
   openCompose(): void {
     this.composeService.open();
@@ -27,6 +32,7 @@ export class SidebarComponent implements OnInit {
 
   ngOnInit(): void {
     this.fetchContacts();
+    this.fetchLabels();
   }
 
   fetchContacts(): void {
@@ -89,5 +95,62 @@ export class SidebarComponent implements OnInit {
   openComposeForContact(email: string): void {
     console.log('📧 Sidebar opening compose for', email);
     this.composeService.open(email);
+  }
+
+  fetchLabels(): void {
+    this.loadingLabels = true;
+    this.labelService.getAllLabels(this.userId).subscribe({
+      next: (list) => {
+        this.labels = list;
+        this.loadingLabels = false;
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Failed to load labels:', err);
+        this.labels = [];
+        this.loadingLabels = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  addLabelPrompt(): void {
+    const labelName = prompt('Enter label name');
+    if (!labelName || labelName.trim() === '') { return; }
+    
+    this.labelService.createLabel({ userId: this.userId, name: labelName.trim() }).subscribe({
+      next: (response) => {
+        alert('Label created successfully!');
+        this.fetchLabels();
+      },
+      error: (err) => {
+        let errorMsg = 'Failed to create label';
+        if (typeof err.error === 'string') {
+          errorMsg = err.error;
+        } else if (err.error?.message) {
+          errorMsg = err.error.message;
+        } else if (err.message) {
+          errorMsg = err.message;
+        }
+        alert(errorMsg);
+        console.error('Failed to create label', err);
+      }
+    });
+  }
+
+  deleteLabel(labelId: number): void {
+    if (!confirm('Delete this label?')) { return; }
+    
+    this.labelService.deleteLabel(this.userId, labelId).subscribe({
+      next: (response) => {
+        alert(response || 'Label deleted successfully!');
+        this.fetchLabels();
+      },
+      error: (err) => {
+        const errorMsg = err.error || 'Failed to delete label';
+        alert(errorMsg);
+        console.error('Failed to delete label', err);
+      }
+    });
   }
 }

@@ -63,25 +63,25 @@
     </div>
   </div>
 
-  <!-- User Folders Section -->
+<!-- User Labels Section -->
   <div class="folders-section">
     <div class="section-header">
-      <span class="section-title">Folders</span>
-      <button class="icon-btn" title="Create new folder">+</button>
+      <span class="section-title">Labels</span>
+      <button class="icon-btn" title="Create new label" (click)="addLabelPrompt()">+</button>
     </div>
-    <ul class="nav-list">
-      <li class="nav-item user-folder">
-        <span class="nav-icon">📁</span>
-        <span class="nav-text">Work</span>
-        <span class="unread-badge">3</span>
-        <button class="delete-btn" title="Delete folder">×</button>
-      </li>
-      <li class="nav-item user-folder">
-        <span class="nav-icon">📁</span>
-        <span class="nav-text">Personal</span>
-        <button class="delete-btn" title="Delete folder">×</button>
+    <div *ngIf="loadingLabels" class="empty-state">
+      <p>Loading labels…</p>
+    </div>
+    <ul class="nav-list" *ngIf="!loadingLabels && labels.length">
+      <li class="nav-item user-folder" *ngFor="let label of labels" [routerLink]="['/label', label.labelName]" routerLinkActive="active-link">
+        <span class="nav-icon">🏷️</span>
+        <span class="nav-text">{{ label.labelName }}</span>
+        <button class="delete-btn" title="Delete label" (click)="$event.stopPropagation(); deleteLabel(label.labelId)">×</button>
       </li>
     </ul>
+    <div *ngIf="!loadingLabels && !labels.length" class="empty-state">
+      <p>No labels yet. Click + to create one.</p>
+    </div>
   </div>
 
 </nav>

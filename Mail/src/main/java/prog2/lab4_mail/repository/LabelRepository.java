@@ -10,7 +10,7 @@ import java.util.Optional;
 @Repository
 public interface LabelRepository extends JpaRepository<Label, Long> {
 
-//  public List<Label> findByUserId(Long userId);
+  List<Label> findByUser_UserId(Long userId);
 
   Optional<Label> findByUser_UserIdAndLabelName(Long userId, String labelName);
 

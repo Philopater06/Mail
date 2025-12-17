@@ -20,6 +20,7 @@
     <div class="action-bar">
       <button class="btn-secondary" (click)="goBack()">← Back</button>
         <div class="action-buttons">
+          <button *ngIf="currentFolder !== 'trash'" class="btn-primary" (click)="addToLabel()">🏷️ Label</button>
           <button *ngIf="currentFolder !== 'trash' && currentFolder !== 'draft'" class="btn-danger" (click)="moveToTrash()">🗑️ Trash</button>
           <button *ngIf="currentFolder === 'trash'" class="btn-primary" (click)="restoreFromTrash()">♻️ Restore</button>
           <button *ngIf="currentFolder === 'trash'" class="btn-danger" (click)="deleteEmail()">❌ Delete</button>
@@ -41,10 +42,10 @@
 
     <!-- Sender Info -->
     <div class="email-sender-info">
-      <div class="sender-avatar">{{ getInitial(email.sender.fullName) }}</div>
+      <div class="sender-avatar">{{ getInitial(email.sender?.fullName) }}</div>
       <div class="sender-details">
-        <div class="sender-name">{{ email.sender.fullName || 'Unknown' }}</div>
-        <div class="sender-email">{{ email.sender.email || 'unknown@email.com' }}</div>
+        <div class="sender-name">{{ email.sender?.fullName || 'Draft' }}</div>
+        <div class="sender-email">{{ email.sender?.email || 'No sender' }}</div>
         <div class="email-meta">
           To: {{ getReceiversList(email.receivers) }}
         </div>

@@ -52,7 +52,7 @@ export class ListComponent implements OnInit,OnDestroy {
   sortMethod: 'byDate' | 'byPriority' = 'byDate';
   sortOrder: 'asc' | 'desc' = 'desc';
 
-  readonly userId = 1;
+  readonly userId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!, 10) : 1;
 
   ngOnInit() {
     this.route.paramMap.subscribe(params => {

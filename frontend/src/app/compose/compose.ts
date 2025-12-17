@@ -196,7 +196,7 @@ export class Compose implements OnInit, OnDestroy {
     }
 
     this.autoSaveStatus.set('saving');
-    const currentUserId = 1;
+    const currentUserId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!, 10) : 1;
     const formValue = this.composeForm.value;
 
     // Prepare email data with optional fields
@@ -337,7 +337,7 @@ export class Compose implements OnInit, OnDestroy {
     }
 
     this.isSending.set(true);
-    const currentUserId = 1;
+    const currentUserId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!, 10) : 1;
     const formValue = this.composeForm.value;
 
     // Split comma-separated emails into array
