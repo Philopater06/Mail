@@ -349,8 +349,6 @@ export class Compose implements OnInit, OnDestroy {
       body: formValue.body,
       priority: formValue.priority ?? 2,
       isDraft: true
-      priority: formValue.priority ?? 2,
-      isDraft: true
     };
 
     console.log('📤 Sending email...');
