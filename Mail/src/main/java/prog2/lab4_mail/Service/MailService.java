@@ -59,17 +59,6 @@ public class MailService {
           return ResponseEntity.badRequest().body("Error: Select at least one receiver");
         }
 
-        if (originalMail.getSubject() == null || originalMail.getSubject().trim().isEmpty()) {
-          return ResponseEntity.badRequest().body("Error: Subject is missing. Please edit the draft to add a subject.");
-        }
-        if (originalMail.getBody() == null || originalMail.getBody().trim().isEmpty()) {
-          return ResponseEntity.badRequest().body("Error: Message body is empty. Please edit the draft to add content.");
-        }
-
-        if (originalMail.getReceivers() == null || originalMail.getReceivers().isEmpty()){
-          return ResponseEntity.badRequest().body("Error: Select at least one receiver");
-        }
-
         Mail updatedMail = originalMail.toBuilder()
                 .isDraft(false)
                 .createdDate(LocalDateTime.now().toString())
@@ -179,8 +168,6 @@ public class MailService {
   public Mail getMailById(Long mailId){
     return mailRepository.findByMailId(mailId);
   }
-
-
 
 
 
