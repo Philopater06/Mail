@@ -323,7 +323,6 @@
   color: #d93025;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .compose-window {
     width: 100%;

@@ -35,11 +35,10 @@ export class RegisterComponent {
   onRegister(): void {
     console.log('🔹 1. Register Button Clicked');
 
-    // Reset backend errors
     this.clearBackendErrors();
 
     this.passwordsMismatch = false;
-    // Log form validity
+
     console.log('🔹 2. Form Valid?', this.registerForm.valid);
     console.log('🔹 3. Form Values:', this.registerForm.value);
 
@@ -82,7 +81,6 @@ export class RegisterComponent {
             'user',
             response.userId
           );
-          // localStorage.setItem('username', response.fullName);
 
           this.router.navigate(['/folder/inbox']);
         } else {

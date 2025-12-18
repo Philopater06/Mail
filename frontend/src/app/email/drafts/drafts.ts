@@ -42,7 +42,7 @@ export class DraftsComponent implements OnInit {
   }
 
   openDraft(draft: Mail): void {
-    // Open compose window with the draft for editing
+
     this.composeService.openWithDraft(draft);
   }
 
@@ -53,7 +53,7 @@ export class DraftsComponent implements OnInit {
 
   deleteDraft(draftId: number, event: Event): void {
     event.stopPropagation();
-    
+
     if (confirm('Are you sure you want to delete this draft?')) {
       this.mailService.deleteEmail(this.currentUserId, draftId).subscribe({
         next: () => {
@@ -111,7 +111,7 @@ export class DraftsComponent implements OnInit {
     if (diffInMinutes < 60) return `${diffInMinutes} min ago`;
     if (diffInHours < 24) return `${diffInHours} hour${diffInHours > 1 ? 's' : ''} ago`;
     if (diffInDays < 7) return `${diffInDays} day${diffInDays > 1 ? 's' : ''} ago`;
-    
+
     return date.toLocaleDateString();
   }
 

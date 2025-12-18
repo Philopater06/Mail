@@ -33,20 +33,19 @@ export class DetailComponent implements OnInit {
   readonly userId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!) : 1;
 
   ngOnInit() {
-    // Get email ID from route params
+
     this.route.paramMap.subscribe(params => {
       const emailId = params.get('id');
       const mailbox = params.get('mailbox');
       const labelName = params.get('labelName');
-      
+
       if (emailId) {
         this.currentFolder = labelName || mailbox || 'inbox';
         this.mailHasLabel = !!labelName;
         this.loadEmailDetails(parseInt(emailId));
       }
     });
-    
-    // Load labels
+
     this.labelService.getAllLabels(this.userId).subscribe({
       next: (labels) => {
         this.labels = labels;
@@ -57,19 +56,14 @@ export class DetailComponent implements OnInit {
     });
   }
 
-  /**
-   * Loads email by searching through all emails
-   * In a real app, you'd have a backend endpoint like GET /mail/detail/{mailId}
-   */
   loadEmailDetails(mailId: number) {
     this.isLoading = true;
-    
-    // Search through first 3 pages only to prevent infinite loading
+
     this.searchForEmail(mailId, 1, 3);
   }
 
   private searchForEmail(mailId: number, page: number, maxPages: number = 3) {
-    // Prevent infinite searching - stop after maxPages
+
     if (page > maxPages) {
       this.email = null;
       this.isLoading = false;
@@ -94,7 +88,7 @@ export class DetailComponent implements OnInit {
     ).subscribe({
       next: (data) => {
         if (!data) {
-          // Timeout or error occurred
+
           this.email = null;
           this.isLoading = false;
           this.cdr.detectChanges(); // Force UI update
@@ -103,7 +97,7 @@ export class DetailComponent implements OnInit {
         }
 
         const foundEmail = data.mails.find(m => m.mailId === mailId);
-        
+
         if (foundEmail) {
           this.email = foundEmail;
           this.isLoading = false;
@@ -112,10 +106,10 @@ export class DetailComponent implements OnInit {
           console.log('📎 Attachments count:', this.email.attachments?.length || 0);
           this.cdr.detectChanges(); // Force UI update
         } else if (page < data.totalPages && page < maxPages) {
-          // Try next page (up to maxPages)
+
           this.searchForEmail(mailId, page + 1, maxPages);
         } else {
-          // Email not found
+
           this.email = null;
           this.isLoading = false;
           console.log('❌ Email not found');
@@ -132,9 +126,6 @@ export class DetailComponent implements OnInit {
     });
   }
 
-  /**
-   * Move email to trash and navigate back
-   */
   moveToTrash() {
     if (!this.email) return;
 
@@ -149,22 +140,14 @@ export class DetailComponent implements OnInit {
     });
   }
 
-
-
   editDraft() {
   if (!this.email) return;
 
   console.log('✏️ Opening draft for editing:', this.email.mailId);
-  
-  // We assume your ComposeService has a method to set the signal 
-  // and open the modal (e.g., openDraft, setDraft, or similar).
-  // This triggers the effect() in your Compose component.
+
   this.composeService.openWithDraft(this.email);
 }
 
-  /**
-   * Delete email permanently
-   */
   deleteEmail() {
     if (!this.email) return;
 
@@ -197,9 +180,6 @@ export class DetailComponent implements OnInit {
     }
   }
 
-  /**
-   * Restore email from trash
-   */
   restoreFromTrash() {
     if (!this.email) return;
 
@@ -214,9 +194,6 @@ export class DetailComponent implements OnInit {
     });
   }
 
-  /**
-   * Send draft email
-   */
   sendDraft() {
     if (!this.email) return;
 
@@ -230,22 +207,19 @@ export class DetailComponent implements OnInit {
         error: (err) => {
           console.error('❌ Error sending draft:', err);
           const backendMessage = err.error || err.message || 'Unknown error occurred';
-          
+
           alert(backendMessage); 
         }
       });
     }
   }
 
-  /**
-   * Navigate back to list
-   */
   goBack() {
     if (this.mailHasLabel) {
-      // Navigate back to label view
+
       this.router.navigate(['/label', this.currentFolder]);
     } else {
-      // Navigate back to folder view
+
       this.router.navigate([`/folder/${this.currentFolder}`]);
     }
     this.cdr.detectChanges();
@@ -273,11 +247,11 @@ export class DetailComponent implements OnInit {
 
   formatFileSize(bytes: number): string {
     if (!bytes) return '0 Bytes';
-    
+
     const k = 1024;
     const sizes = ['Bytes', 'KB', 'MB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    
+
     return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
   }
 
@@ -297,23 +271,20 @@ export class DetailComponent implements OnInit {
       return;
     }
 
-    // Call backend to download attachment
     this.mailService.downloadAttachment(this.userId, attachment.id).subscribe({
       next: (blob) => {
-        // Create a download link
+
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
         link.download = attachment.fileName || 'attachment';
-        
-        // Trigger download
+
         document.body.appendChild(link);
         link.click();
-        
-        // Cleanup
+
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
-        
+
         console.log('✅ Attachment downloaded:', attachment.fileName);
       },
       error: (err) => {
@@ -333,7 +304,7 @@ export class DetailComponent implements OnInit {
     const isInSystemFolder = systemFolders.includes(this.currentFolder);
 
     if (this.mailHasLabel) {
-      // Email is in a label - move to another label
+
       this.moveToLabel();
       return;
     }
@@ -344,9 +315,9 @@ export class DetailComponent implements OnInit {
   }
 
   private moveToLabel() {
-    // Filter out the current label
+
     const otherLabels = this.labels.filter(l => l.labelName !== this.currentFolder);
-    
+
     if (otherLabels.length === 0) {
       alert('No other labels available to move to.');
       return;
@@ -354,7 +325,7 @@ export class DetailComponent implements OnInit {
 
     const labelOptions = otherLabels.map((l, i) => `${i + 1}. ${l.labelName}`).join('\n');
     const selection = prompt(`Move to which label?\n\n${labelOptions}\n\nEnter number or name:`);
-    
+
     if (!selection) return;
 
     let targetLabel: Label | undefined;
@@ -370,7 +341,6 @@ export class DetailComponent implements OnInit {
       return;
     }
 
-    // Find the current label object
     const currentLabel = this.labels.find(l => l.labelName === this.currentFolder);
     if (!currentLabel) {
       alert('Current label not found');
@@ -405,7 +375,7 @@ export class DetailComponent implements OnInit {
   private addMailToLabel() {
     const labelOptions = this.labels.map((l, i) => `${i + 1}. ${l.labelName}`).join('\n');
     const selection = prompt(`Select a label:\n\n${labelOptions}\n\nEnter number or name:`);
-    
+
     if (!selection) return;
 
     let label: Label | undefined;
@@ -441,7 +411,7 @@ export class DetailComponent implements OnInit {
           message: err.message
         });
         let errorMsg = err.error;
-        
+
         alert(errorMsg);
       }
     });

@@ -1,6 +1,4 @@
-/**
- * Email priority levels for priority queue implementation
- */
+
 export enum EmailPriority {
   LOW = 1,
   NORMAL = 2,
@@ -8,9 +6,6 @@ export enum EmailPriority {
   URGENT = 4
 }
 
-/**
- * Attachment interface for email attachments
- */
 export interface Attachment {
   id: string;
   name: string;
@@ -20,9 +15,6 @@ export interface Attachment {
   file?: File; // For new attachments before upload
 }
 
-/**
- * Email interface representing a complete email object
- */
 export interface Email {
   id: string;
   subject: string;
@@ -44,9 +36,6 @@ export interface Email {
   deletedAt?: Date; // For auto-delete after 30 days
 }
 
-/**
- * Simplified email for list view
- */
 export interface EmailListItem {
   id: string;
   sender: string;
@@ -61,9 +50,6 @@ export interface EmailListItem {
   attachmentCount: number;
 }
 
-/**
- * Draft email interface
- */
 export interface DraftEmail {
   id?: string;
   subject: string;
@@ -76,9 +62,6 @@ export interface DraftEmail {
   savedAt: Date;
 }
 
-/**
- * Email composition request
- */
 export interface ComposeEmailRequest {
   subject: string;
   body: string;
@@ -89,17 +72,11 @@ export interface ComposeEmailRequest {
   priority: EmailPriority;
 }
 
-/**
- * Pagination parameters
- */
 export interface PaginationParams {
   page: number;
   pageSize: number;
 }
 
-/**
- * Paginated response
- */
 export interface PaginatedResponse<T> {
   data: T[];
   totalCount: number;
@@ -109,9 +86,6 @@ export interface PaginatedResponse<T> {
   hasPrevious: boolean;
 }
 
-/**
- * Sort options
- */
 export enum SortField {
   DATE = 'date',
   SENDER = 'sender',
@@ -130,9 +104,6 @@ export interface SortOptions {
   direction: SortDirection;
 }
 
-/**
- * Filter options
- */
 export interface FilterOptions {
   isRead?: boolean;
   isStarred?: boolean;
@@ -146,9 +117,6 @@ export interface FilterOptions {
   dateTo?: Date;
 }
 
-/**
- * Search parameters
- */
 export interface SearchParams {
   query: string;
   searchIn: ('subject' | 'body' | 'sender' | 'recipients')[];

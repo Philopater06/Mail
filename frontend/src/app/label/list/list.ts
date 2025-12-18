@@ -24,13 +24,11 @@ export class LabelListComponent implements OnInit {
   labelName = '';
   currentPage: number = 1;
   totalPages: number = 1;
-  
-  // Search and filter states
+
   searchWord = signal('');
   isFilterMode = signal(false);
   showFilterPanel = signal(false);
-  
-  // Filter criteria
+
   filterCriteria: MailFilterDto = {
     sender: '',
     receiver: '',
@@ -42,7 +40,6 @@ export class LabelListComponent implements OnInit {
     sorting: { method: 'byDate', sortBy: 'desc' }
   };
 
-  // Sorting options
   sortMethod: 'byDate' | 'byPriority' = 'byDate';
   sortOrder: 'asc' | 'desc' = 'desc';
 
@@ -202,14 +199,13 @@ export class LabelListComponent implements OnInit {
   }
 
   getDisplayUser(mail: Mail): string {
-    // Labels can contain emails from both sent and received
-    // Show sender name for received emails, receiver name for sent emails
+
     if (mail.sender?.email === 'youremail@example.com') {
-      // This is a sent email - show receiver
+
       const receiverName = mail.receivers?.[0]?.fullName || mail.receivers?.[0]?.email || 'No Receiver';
       return `To: ${receiverName}`;
     }
-    // This is a received email - show sender
+
     return mail.sender?.fullName || mail.sender?.email || 'Unknown Sender';
   }
 

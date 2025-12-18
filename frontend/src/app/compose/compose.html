@@ -22,7 +22,7 @@
   </div>
 
   <form [formGroup]="composeForm" style="display: flex; flex-direction: column; height: 100%;">
-    
+
     <div class="compose-body">
       <div class="field-row">
         <label>To:</label>
@@ -53,17 +53,17 @@
       <button type="button" class="btn btn-primary" (click)="sendEmail()" [disabled]="isSending()">
         {{ isSending() ? 'Sending...' : 'Send' }}
       </button>
-      
+
       <button type="button" class="btn btn-secondary" (click)="close()" [disabled]="isSending()">
         Discard
       </button>
-      
+
       <input type="file" multiple #fileUpload style="display: none;" (change)="onFileSelected($event)">
-      
+
       <button type="button" class="btn-icon" title="Attach file" (click)="fileUpload.click()" [disabled]="isSending()">
         📎
       </button>
-      
+
       <span *ngIf="selectedFiles.length > 0" style="font-size: 0.8rem; margin-left: 5px;">
         {{ selectedFiles.length }} file(s)
       </span>

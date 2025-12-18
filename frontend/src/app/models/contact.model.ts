@@ -1,6 +1,4 @@
-/**
- * Contact interface
- */
+
 export interface Contact {
   id: string;
   name: string;
@@ -12,9 +10,6 @@ export interface Contact {
   isFavorite: boolean;
 }
 
-/**
- * Create contact request
- */
 export interface CreateContactRequest {
   name: string;
   emails: string[];
@@ -22,9 +17,6 @@ export interface CreateContactRequest {
   notes?: string;
 }
 
-/**
- * Update contact request
- */
 export interface UpdateContactRequest {
   name?: string;
   emails?: string[];
@@ -33,18 +25,12 @@ export interface UpdateContactRequest {
   isFavorite?: boolean;
 }
 
-/**
- * Contact sort options
- */
 export enum ContactSortField {
   NAME = 'name',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt'
 }
 
-/**
- * Contact search parameters
- */
 export interface ContactSearchParams {
   query: string;
   searchIn: ('name' | 'email')[];

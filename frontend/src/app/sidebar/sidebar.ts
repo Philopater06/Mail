@@ -26,8 +26,7 @@ export class SidebarComponent implements OnInit {
   loadingLabels = false;
   error?: string;
   userId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!) : 1;
-  
-  // Contact search and sort
+
   contactSearchQuery: string = '';
   contactSortDirection: string = 'asc';
 
@@ -44,7 +43,7 @@ export class SidebarComponent implements OnInit {
     this.loadingContacts = true;
     this.error = undefined;
     this.cdr.markForCheck();
-    
+
     this.contactService.getContacts(this.userId).subscribe({
       next: (list) => {
         this.contacts = list;
@@ -86,15 +85,15 @@ export class SidebarComponent implements OnInit {
   updateContactPrompt(contactId: number, currentFullName: string, currentEmail: string): void {
     const fullName = prompt('Enter contact name:', currentFullName);
     if (fullName === null) { return; } // User clicked cancel
-    
+
     const email = prompt('Enter contact email:', currentEmail);
     if (email === null) { return; } // User clicked cancel
-    
+
     if (!fullName.trim() || !email.trim()) {
       alert('Both name and email are required');
       return;
     }
-    
+
     const dto: ContactRequestDto = { fullName: fullName.trim(), email: email.trim() };
     this.contactService.updateContact(contactId, dto).subscribe({
       next: (response) => {
@@ -137,11 +136,11 @@ export class SidebarComponent implements OnInit {
       this.fetchContacts();
       return;
     }
-    
+
     this.loadingContacts = true;
     this.error = undefined;
     this.cdr.markForCheck();
-    
+
     this.contactService.searchContacts(this.userId, this.contactSearchQuery.trim()).subscribe({
       next: (list) => {
         this.contacts = list;
@@ -162,7 +161,7 @@ export class SidebarComponent implements OnInit {
     this.loadingContacts = true;
     this.error = undefined;
     this.cdr.markForCheck();
-    
+
     this.contactService.sortContacts(this.userId, this.contactSortDirection).subscribe({
       next: (list) => {
         this.contacts = list;
@@ -208,10 +207,10 @@ export class SidebarComponent implements OnInit {
   addLabelPrompt(): void {
     const labelName = prompt('Enter label name');
     if (!labelName || labelName.trim() === '') { return; }
-    
+
     const request = { userId: this.userId, name: labelName.trim() };
     console.log('🏷️ Creating label:', request);
-    
+
     this.labelService.createLabel(request).subscribe({
       next: (response) => {
         console.log('✅ Label created successfully:', response);
@@ -225,7 +224,7 @@ export class SidebarComponent implements OnInit {
           error: err.error,
           message: err.message
         });
-        
+
         let errorMsg = 'Failed to create label';
         if (typeof err.error === 'string') {
           errorMsg = err.error;
@@ -242,7 +241,7 @@ export class SidebarComponent implements OnInit {
 
   deleteLabel(labelId: number): void {
     if (!confirm('Delete this label?')) { return; }
-    
+
     this.labelService.deleteLabel(this.userId, labelId).subscribe({
       next: (response) => {
         alert(response || 'Label deleted successfully!');
@@ -259,9 +258,9 @@ export class SidebarComponent implements OnInit {
   renameLabel(labelId: number, currentName: string): void {
     const newName = prompt('Enter new label name:', currentName);
     if (!newName || newName.trim() === '' || newName.trim() === currentName) { return; }
-    
+
     console.log('✏️ Renaming label:', { labelId, oldName: currentName, newName: newName.trim() });
-    
+
     this.labelService.renameLabel(this.userId, labelId, newName.trim()).subscribe({
       next: (response) => {
         console.log('✅ Label renamed successfully:', response);
@@ -270,7 +269,7 @@ export class SidebarComponent implements OnInit {
       },
       error: (err) => {
         console.error('❌ Error renaming label:', err);
-        
+
         let errorMsg = 'Failed to rename label';
         if (typeof err.error === 'string') {
           if (err.error.includes('already label with this name')) {
@@ -285,7 +284,7 @@ export class SidebarComponent implements OnInit {
         } else if (err.error?.message) {
           errorMsg = err.error.message;
         }
-        
+
         alert(errorMsg);
         console.error('Failed to rename label', err);
       }

@@ -25,17 +25,10 @@ export class UserService {
 
   constructor(private http: HttpClient) {}
 
-  /**
-   * Backend Endpoint: POST /user/register
-   * Body: UserRequestDto
-   * Returns: ResponseEntity with created user or error message
-   * 
-   * Registers a new user account
-   */
   register(userDto: UserRequestDto): Observable<any> {
     console.log(`📝 Calling register`);
     console.log('   User Data:', { email: userDto.emailAddress, name: userDto.fullName });
-    
+
     return this.http.post(
       `${this.apiUrl}/user/register`,
       userDto
@@ -46,17 +39,10 @@ export class UserService {
     );
   }
 
-  /**
-   * Backend Endpoint: POST /user/login
-   * Body: UserRequestDto
-   * Returns: ResponseEntity with user data or error message
-   * 
-   * Authenticates a user and returns user information
-   */
   login(userDto: UserRequestDto): Observable<any> {
     console.log(`🔐 Calling login`);
     console.log('   Email:', userDto.emailAddress);
-    
+
     return this.http.post(
       `${this.apiUrl}/user/login`,
       userDto
@@ -67,16 +53,9 @@ export class UserService {
     );
   }
 
-  /**
-   * Backend Endpoint: DELETE /user/deleteUser
-   * Body: userId (Long)
-   * Returns: ResponseEntity<String> with success message
-   * 
-   * Deletes a user account
-   */
   deleteUser(userId: number): Observable<string> {
     console.log(`🗑️ Calling deleteUser - UserId: ${userId}`);
-    
+
     return this.http.delete<string>(
       `${this.apiUrl}/user/deleteUser`,
       { 
@@ -90,15 +69,9 @@ export class UserService {
     );
   }
 
-  /**
-   * Backend Endpoint: GET /user/getAll
-   * Returns: List<User>
-   * 
-   * Gets all users (admin function)
-   */
   getAllUsers(): Observable<User[]> {
     console.log(`👥 Calling getAllUsers`);
-    
+
     return this.http.get<User[]>(
       `${this.apiUrl}/user/getAll`
     ).pipe(

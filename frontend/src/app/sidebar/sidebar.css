@@ -164,7 +164,7 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  min-width: 0; /* allow ellipsis inside */
+  min-width: 0; 
 }
 
 .nav-subtext {
@@ -293,7 +293,6 @@
   margin: 0;
 }
 
-/* Contact Controls */
 .contact-controls {
   padding: 8px 16px;
   margin-bottom: 8px;
@@ -491,7 +490,6 @@
   margin: 0;
 }
 
-/* Scrollbar Styling */
 .sidebar::-webkit-scrollbar {
   width: 6px;
 }
@@ -509,7 +507,6 @@
   background: #bdc1c6;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .sidebar {
     width: 70px;

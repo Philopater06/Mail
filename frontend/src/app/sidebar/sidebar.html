@@ -1,6 +1,5 @@
 <nav class="sidebar">
 
-  <!-- Compose Button -->
   <div class="compose-container">
     <button class="compose-button" (click)="openCompose()">
       <span class="compose-icon">✏️</span>
@@ -8,7 +7,6 @@
     </button>
   </div>
 
-  <!-- Inbox Section -->
   <div class="folders-section">
     <div class="section-header">
       <span class="section-title">Inbox</span>
@@ -37,14 +35,12 @@
     </ul>
   </div>
 
-  <!-- Contacts Section -->
   <div class="folders-section">
     <div class="section-header">
       <span class="section-title">Contacts</span>
       <button class="icon-btn" title="Add new contact" (click)="addContactPrompt()">+</button>
     </div>
-    
-    <!-- Contact Search and Sort Controls -->
+
     <div class="contact-controls">
       <div class="search-box">
         <input 
@@ -61,7 +57,7 @@
         {{ contactSortDirection === 'asc' ? '⬆️' : '⬇️' }} Sort
       </button>
     </div>
-    
+
     <div *ngIf="loadingContacts" class="empty-state">
       <p>Loading contacts…</p>
     </div>
@@ -83,7 +79,6 @@
     </div>
   </div>
 
-<!-- User Labels Section -->
   <div class="folders-section">
     <div class="section-header">
       <span class="section-title">Labels</span>

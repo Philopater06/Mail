@@ -1,11 +1,9 @@
 <div class="email-list-container">
-  
-  <!-- Header with Label Name -->
+
   <div class="label-header">
     <h2>🏷️ {{ labelName }}</h2>
   </div>
 
-  <!-- Search and Filter Controls -->
   <div class="search-filter-section">
     <div class="search-bar">
       <input 
@@ -34,7 +32,6 @@
     </button>
   </div>
 
-  <!-- Filter Panel -->
   <div class="filter-panel" *ngIf="showFilterPanel()">
     <h4>Filter Emails</h4>
     <div class="filter-inputs">
@@ -61,25 +58,22 @@
     </div>
   </div>
 
-  <!-- Loading State -->
   <div *ngIf="isLoading" class="loading-state">
     <div class="spinner large">↻</div>
     <p>Loading emails...</p>
   </div>
 
-  <!-- Empty State -->
   <div *ngIf="!isLoading && mails.length === 0" class="empty-state">
     <div class="empty-icon">📭</div>
     <h3>No emails in this label</h3>
     <p>This label doesn't contain any emails yet.</p>
   </div>
 
-  <!-- Email List -->
   <ul class="email-list" *ngIf="!isLoading && mails.length > 0">
     <li *ngFor="let mail of mails" class="email-item" 
         [class.unread]="!mail.isDraft" 
         [routerLink]="['/email/label', labelName, mail.mailId]" style="cursor: pointer;">
-      
+
       <button class="star-btn" (click)="$event.stopPropagation()">☆</button>
 
       <span class="email-sender">
@@ -104,7 +98,6 @@
     </li>
   </ul>
 
-  <!-- Pagination -->
   <div class="pagination" *ngIf="!isLoading && totalPages > 1">
     <button [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)" class="page-btn">Previous</button>
     <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>

@@ -29,21 +29,17 @@ export class ListComponent implements OnInit,OnDestroy {
   currentPage: number = 1;
   totalPages: number = 1;
   isLoading: boolean = false;
-  
-  // Bulk selection states
+
   selectedEmails: Set<number> = new Set();
   selectAll: boolean = false;
 
-  // Label management
   showLabelDropdown: boolean = false;
   availableLabels: Label[] = [];
 
-  // Search and filter states
   searchWord = signal('');
   isFilterMode = signal(false);
   showFilterPanel = signal(false);
-  
-  // Filter criteria - Backend expects all fields with default values
+
   filterCriteria: MailFilterDto = {
     sender: '',
     receiver: '',
@@ -55,7 +51,6 @@ export class ListComponent implements OnInit,OnDestroy {
     sorting: { method: 'byDate', sortBy: 'desc' }
   };
 
-  // Sorting options
   sortMethod: 'byDate' | 'byPriority' = 'byDate';
   sortOrder: 'asc' | 'desc' = 'desc';
 
@@ -76,36 +71,26 @@ export class ListComponent implements OnInit,OnDestroy {
     });
   }
 
-
   ngOnDestroy() {
-    // Clean up to prevent memory leaks
+
     if (this.refreshSubscription) {
       this.refreshSubscription.unsubscribe();
     }
   }
-  /**
-   * Main method to load emails - decides whether to use search or filter endpoint
-   * Default: Uses paginateBySearch (search endpoint)
-   * When filters applied: Uses paginateByFilter (filter endpoint)
-   */
+
   loadEmails() {
     this.isLoading = true;
     this.emailList = [];
 
     if (this.isFilterMode()) {
-      // User has applied filters - call paginateByFilter endpoint
+
       this.loadEmailsByFilter();
     } else {
-      // Default mode - call paginateBySearch endpoint
+
       this.loadEmailsBySearch();
     }
   }
 
-
-  /**
-   * Calls backend endpoint: POST /display/paginateBySearch/{userId}
-   * Used for default view and when user searches by keyword
-   */
   private loadEmailsBySearch() {
     const sorting: SortStrategyDto = {
       method: this.sortMethod,
@@ -133,12 +118,8 @@ export class ListComponent implements OnInit,OnDestroy {
     });
   }
 
-  /**
-   * Calls backend endpoint: POST /display/paginateByFilter/{userId}
-   * Used when user applies specific filters
-   */
   private loadEmailsByFilter() {
-    // Update sorting in filter criteria
+
     this.filterCriteria.sorting = {
       method: this.sortMethod,
       sortBy: this.sortOrder
@@ -164,14 +145,10 @@ export class ListComponent implements OnInit,OnDestroy {
     });
   }
 
-  /**
-   * Called when user types in search box
-   */
   onSearch(word: string) {
     this.searchWord.set(word);
     this.isFilterMode.set(false); // Switch to search mode
-    
-    // Clear all filter fields to avoid confusion
+
     this.filterCriteria = {
       sender: '',
       receiver: '',
@@ -182,26 +159,19 @@ export class ListComponent implements OnInit,OnDestroy {
       createdDate: '',
       sorting: { method: this.sortMethod, sortBy: this.sortOrder }
     };
-    
-    // Hide filter panel if open
+
     this.showFilterPanel.set(false);
-    
+
     this.currentPage = 1;
     this.loadEmails();
   }
 
-  /**
-   * Toggle filter panel visibility
-   */
   toggleFilterPanel() {
     this.showFilterPanel.update(value => !value);
   }
 
-  /**
-   * Called when user applies filters
-   */
   applyFilters() {
-    // Backend expects all fields to be present, so provide default values
+
     const cleanedFilters: MailFilterDto = {
       sender: this.filterCriteria.sender?.trim() || '',
       receiver: this.filterCriteria.receiver?.trim() || '',
@@ -216,7 +186,6 @@ export class ListComponent implements OnInit,OnDestroy {
       }
     };
 
-    // Check if any actual filters are applied (not just defaults)
     const hasFilters = 
       cleanedFilters.sender || 
       cleanedFilters.receiver || 
@@ -229,10 +198,9 @@ export class ListComponent implements OnInit,OnDestroy {
     if (hasFilters) {
       this.filterCriteria = cleanedFilters;
       this.isFilterMode.set(true); // Switch to filter mode
-      
-      // Clear search bar to avoid confusion
+
       this.searchWord.set('');
-      
+
       this.currentPage = 1;
       this.loadEmails();
       console.log('🔍 Applying filters:', cleanedFilters);
@@ -241,9 +209,6 @@ export class ListComponent implements OnInit,OnDestroy {
     }
   }
 
-  /**
-   * Reset all filters and return to search mode
-   */
   resetFilters() {
     this.filterCriteria = {
       sender: '',
@@ -263,9 +228,6 @@ export class ListComponent implements OnInit,OnDestroy {
     console.log('🔄 Filters reset');
   }
 
-  /**
-   * Change sorting method and reload
-   */
   changeSorting(method: 'byDate' | 'byPriority', order: 'asc' | 'desc') {
     this.sortMethod = method;
     this.sortOrder = order;
@@ -273,9 +235,6 @@ export class ListComponent implements OnInit,OnDestroy {
     this.loadEmails();
   }
 
-  /**
-   * Pagination control
-   */
   changePage(newPage: number) {
     if (newPage >= 1 && newPage <= this.totalPages) {
       this.currentPage = newPage;
@@ -283,9 +242,6 @@ export class ListComponent implements OnInit,OnDestroy {
     }
   }
 
-  /**
-   * Move email to trash - calls backend endpoint
-   */
   moveToTrash(mailId: number) {
     this.trashService.moveToTrash(this.userId, mailId).subscribe({
       next: (response) => {
@@ -298,9 +254,6 @@ export class ListComponent implements OnInit,OnDestroy {
     });
   }
 
-  /**
-   * Restore email from trash - calls backend endpoint
-   */
   restoreFromTrash(mailId: number) {
     this.trashService.restoreFromTrash(this.userId, mailId).subscribe({
       next: (response) => {
@@ -313,9 +266,6 @@ export class ListComponent implements OnInit,OnDestroy {
     });
   }
 
-  /**
-   * Delete email permanently - calls backend endpoint
-   */
   deleteEmail(mailId: number) {
     if (confirm('Are you sure you want to permanently delete this email?')) {
       this.mailService.deleteEmail(this.userId, mailId).subscribe({
@@ -344,15 +294,10 @@ export class ListComponent implements OnInit,OnDestroy {
     }
   }
 
-  
   editDraft(mail: Mail) {
     this.composeService.openWithDraft(mail);
   }
 
-
-  /**
-   * Send draft email - calls backend endpoint
-   */
   sendDraft(mailId: number, event?: Event) {
     if (event) {
       event.stopPropagation();
@@ -374,15 +319,14 @@ export class ListComponent implements OnInit,OnDestroy {
   }
 
   getDisplayUser(mail: Mail): string {
-    // This method is no longer used - display logic moved to template
-    // Kept for backwards compatibility
+
     if (this.currentFolder === 'sent') {
       const receiverName = mail.receivers?.[0]?.fullName || 'No Receiver';
       return `To: ${receiverName}`;
     } else if (this.currentFolder === 'draft') {
       return mail.sender?.fullName || 'no sender';
     }
-    // For inbox, received, trash - show sender
+
     return mail.sender?.fullName || 'Unknown Sender';
   }
 
@@ -396,11 +340,6 @@ export class ListComponent implements OnInit,OnDestroy {
     }
   }
 
-  // ========== BULK SELECTION METHODS ==========
-
-  /**
-   * Toggle selection for a single email
-   */
   toggleEmailSelection(mailId: number, event: Event) {
     event.stopPropagation();
     if (this.selectedEmails.has(mailId)) {
@@ -411,22 +350,16 @@ export class ListComponent implements OnInit,OnDestroy {
     this.updateSelectAllState();
   }
 
-  /**
-   * Check if an email is selected
-   */
   isEmailSelected(mailId: number): boolean {
     return this.selectedEmails.has(mailId);
   }
 
-  /**
-   * Toggle select all emails on current page
-   */
   toggleSelectAll() {
     if (this.selectAll) {
-      // Deselect all
+
       this.clearSelection();
     } else {
-      // Select all on current page
+
       this.emailList.forEach(mail => {
         this.selectedEmails.add(mail.mailId);
       });
@@ -434,42 +367,24 @@ export class ListComponent implements OnInit,OnDestroy {
     }
   }
 
-  /**
-   * Update select all checkbox state based on individual selections
-   */
   private updateSelectAllState() {
     const allSelected = this.emailList.every(mail => this.selectedEmails.has(mail.mailId));
     this.selectAll = allSelected && this.emailList.length > 0;
   }
 
-  /**
-   * Clear all selections
-   */
   clearSelection() {
     this.selectedEmails.clear();
     this.selectAll = false;
   }
 
-  /**
-   * Get count of selected emails
-   */
   getSelectedCount(): number {
     return this.selectedEmails.size;
   }
 
-  /**
-   * Check if any emails are selected
-   */
   hasSelection(): boolean {
     return this.selectedEmails.size > 0;
   }
 
-  // ========== BULK OPERATIONS ==========
-
-  /**
-   * Bulk delete - permanently delete selected emails
-   * Used when in trash or draft folders
-   */
   bulkDelete() {
     const count = this.getSelectedCount();
     if (count === 0) {
@@ -483,8 +398,7 @@ export class ListComponent implements OnInit,OnDestroy {
     }
 
     const selectedIds = Array.from(this.selectedEmails);
-    
-    // Use bulk delete endpoint for both drafts and trash - permanently deletes
+
     this.mailService.bulkDeleteDrafts(this.userId, selectedIds).subscribe({
       next: (response) => {
         console.log(`✅ Bulk deleted ${count} ${folderName}`, response);
@@ -497,10 +411,6 @@ export class ListComponent implements OnInit,OnDestroy {
     });
   }
 
-  /**
-   * Bulk move to trash - move selected emails to trash
-   * Used for inbox/sent folders
-   */
   bulkMoveToTrash() {
     const count = this.getSelectedCount();
     if (count === 0) {
@@ -514,7 +424,6 @@ export class ListComponent implements OnInit,OnDestroy {
 
     const selectedIds = Array.from(this.selectedEmails);
 
-    // Use bulk endpoint
     this.mailService.bulkMoveToTrash(this.userId, selectedIds).subscribe({
       next: (response) => {
         console.log(`✅ Bulk moved ${count} emails to trash`, response);
@@ -527,9 +436,6 @@ export class ListComponent implements OnInit,OnDestroy {
     });
   }
 
-  /**
-   * Bulk restore from trash
-   */
   bulkRestoreFromTrash() {
     const count = this.getSelectedCount();
     if (count === 0) {
@@ -543,7 +449,6 @@ export class ListComponent implements OnInit,OnDestroy {
 
     const selectedIds = Array.from(this.selectedEmails);
 
-    // Use bulk restore endpoint
     this.trashService.bulkRestoreFromTrash(this.userId, selectedIds).subscribe({
       next: (response) => {
         console.log(`✅ Bulk restored ${count} emails`, response);
@@ -556,13 +461,10 @@ export class ListComponent implements OnInit,OnDestroy {
     });
   }
 
-  /**
-   * Finalize bulk operation - show results and reload
-   */
   private finalizeBulkOperation(completed: number, errors: number, action: string) {
     this.clearSelection();
     this.loadEmails();
-    
+
     if (errors === 0) {
       alert(`Successfully ${action} ${completed} email(s)`);
     } else {
@@ -570,11 +472,6 @@ export class ListComponent implements OnInit,OnDestroy {
     }
   }
 
-  // ========== LABEL OPERATIONS ==========
-
-  /**
-   * Load all available labels for the user
-   */
   loadLabels() {
     this.labelService.getAllLabels(this.userId).subscribe({
       next: (labels) => {
@@ -588,17 +485,10 @@ export class ListComponent implements OnInit,OnDestroy {
     });
   }
 
-  /**
-   * Toggle label dropdown visibility
-   */
   toggleLabelDropdown() {
     this.showLabelDropdown = !this.showLabelDropdown;
   }
 
-  /**
-   * Bulk move selected emails to a label
-   * Uses oldLabelId = 0 (no old label) and newLabelId = selected label
-   */
   bulkMoveToLabel(labelId: number) {
     const count = this.getSelectedCount();
     if (count === 0) {
@@ -618,18 +508,16 @@ export class ListComponent implements OnInit,OnDestroy {
       mailIds: selectedIds
     });
 
-    // Use oldLabelId = 0 to indicate adding to label (not moving from another label)
     this.labelService.bulkMoveToLabel(this.userId, oldLabelId, labelId, selectedIds).subscribe({
       next: (response) => {
         console.log(`✅ Bulk moved ${count} emails to label`, response);
-        
-        // Check if response indicates some emails failed
+
         if (typeof response === 'string' && response.includes('failed')) {
           alert(response); // Show the backend's detailed message
         } else {
           alert(`✅ Successfully added ${count} email(s) to "${labelName}"`);
         }
-        
+
         this.clearSelection();
         this.showLabelDropdown = false;
         this.loadEmails();
@@ -642,10 +530,9 @@ export class ListComponent implements OnInit,OnDestroy {
           error: err.error,
           message: err.message
         });
-        
+
         let errorMsg = 'Error moving emails to label';
-        
-        // Check for specific error messages from backend
+
         if (typeof err.error === 'string') {
           if (err.error.includes('already exists in this label') || 
               err.error.includes('already in')) {
@@ -662,7 +549,7 @@ export class ListComponent implements OnInit,OnDestroy {
         } else if (err.error?.message) {
           errorMsg = err.error.message;
         }
-        
+
         alert(errorMsg);
         this.showLabelDropdown = false;
       }

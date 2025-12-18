@@ -1,32 +1,29 @@
 <div class="email-list-container">
-  
-  <!-- Bulk Actions Toolbar (shown when emails are selected) -->
+
   <div class="bulk-actions-toolbar" *ngIf="hasSelection()">
     <div class="bulk-info">
       <span class="selected-count">{{ getSelectedCount() }} selected</span>
       <button class="bulk-clear-btn" (click)="clearSelection()">Clear Selection</button>
     </div>
-    
+
     <div class="bulk-action-buttons">
-      <!-- Show different buttons based on current folder -->
+
       <button *ngIf="currentFolder === 'trash'" class="bulk-btn restore" (click)="bulkRestoreFromTrash()">
         ♻️ Restore
       </button>
-      
+
       <button *ngIf="currentFolder === 'trash' || currentFolder === 'draft'" class="bulk-btn delete" (click)="bulkDelete()">
         ❌ Delete Permanently
       </button>
-      
+
       <button *ngIf="currentFolder !== 'trash' && currentFolder !== 'draft'" class="bulk-btn trash" (click)="bulkMoveToTrash()">
         🗑️ Move to Trash
       </button>
 
-      <!-- Move to Label Button -->
       <button *ngIf="currentFolder !== 'trash' && currentFolder !== 'draft'" class="bulk-btn label" (click)="toggleLabelDropdown()">
         🏷️ Move to Label
       </button>
 
-      <!-- Label Dropdown -->
       <div class="label-dropdown" *ngIf="showLabelDropdown" (click)="$event.stopPropagation()">
         <div class="label-dropdown-header">
           <span>Select a label</span>
@@ -47,9 +44,8 @@
     </div>
   </div>
 
-  <!-- Search and Filter Controls -->
   <div class="search-filter-section">
-    <!-- Search Bar -->
+
     <div class="search-bar">
       <input 
         type="text" 
@@ -61,7 +57,6 @@
       <button class="icon-btn" (click)="onSearch(searchWord())">🔍</button>
     </div>
 
-    <!-- Sorting Controls -->
     <div class="sorting-controls">
       <select [(ngModel)]="sortMethod" (change)="changeSorting(sortMethod, sortOrder)" class="sort-select">
         <option value="byDate">Sort by Date</option>
@@ -73,13 +68,11 @@
       </select>
     </div>
 
-    <!-- Filter Toggle -->
     <button class="filter-toggle-btn" (click)="toggleFilterPanel()">
       {{ showFilterPanel() ? '❌ Hide Filters' : '🔍 Show Filters' }}
     </button>
   </div>
 
-  <!-- Advanced Filters (shown when filter mode is active) -->
   <div class="filter-panel" *ngIf="showFilterPanel()">
     <h4>Filter Emails</h4>
     <div class="filter-inputs">
@@ -137,7 +130,6 @@
     </div>
   </div>
 
-  <!-- Pagination -->
   <div class="pagination">
     <div class="select-all-container">
       <label class="checkbox-container">
@@ -149,13 +141,13 @@
         <span class="select-all-label">Select All</span>
       </label>
     </div>
-    
+
     <span class="pagination-info">
       Showing page {{ currentPage }} of {{ totalPages }} ({{ currentFolder | titlecase }})
       <span *ngIf="isFilterMode()" class="filter-badge">🔍 Filtered</span>
       <span *ngIf="!isFilterMode() && searchWord()" class="search-badge">🔎 "{{ searchWord() }}"</span>
     </span>
-    
+
     <div class="pagination-controls">
       <button class="icon-btn small" (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">
         ‹
@@ -167,26 +159,23 @@
     </div>
   </div>
 
-  <!-- Loading State -->
   <div *ngIf="isLoading" class="loading-state">
     <div class="spinner large">↻</div>
     <p>Loading emails...</p>
   </div>
 
-  <!-- Empty State -->
   <div *ngIf="!isLoading && emailList.length === 0" class="empty-state">
     <div class="empty-icon">📭</div>
     <h3>No emails found</h3>
     <p>Your {{ currentFolder }} folder is empty.</p>
   </div>
 
-  <!-- Email List -->
   <ul class="email-list" *ngIf="!isLoading && emailList.length > 0">
     <li *ngFor="let mail of emailList" class="email-item" 
         [class.unread]="!mail.isDraft" 
         [class.selected]="isEmailSelected(mail.mailId)"
         [routerLink]="['/message', currentFolder, mail.mailId]" style="cursor: pointer;">
-      
+
       <label class="checkbox-container" (click)="$event.stopPropagation()">
         <input 
           type="checkbox"
@@ -196,12 +185,11 @@
       </label>
 
       <div class="email-sender">
-        <!-- Received: Show only sender -->
+
         <div *ngIf="currentFolder === 'received'">
           <div>from: {{ mail.sender?.fullName || 'Unknown Sender' }}</div>
         </div>
-        
-        <!-- Sent: Show only receivers -->
+
         <div *ngIf="currentFolder === 'sent'" class="sender-list">
           <div *ngIf="mail.receivers && mail.receivers.length > 0">
             <div>to:</div>
@@ -209,13 +197,11 @@
           </div>
           <div *ngIf="!mail.receivers || mail.receivers.length === 0">to: No Receivers</div>
         </div>
-        
-        <!-- Draft: Show sender or 'no sender' -->
+
         <div *ngIf="currentFolder === 'draft'">
           <div>from: {{ mail.sender?.fullName || 'no sender' }}</div>
         </div>
-        
-        <!-- Inbox & Trash: Show both sender and receivers -->
+
         <div *ngIf="currentFolder === 'inbox' || currentFolder === 'trash'" class="sender-list">
           <div>from: {{ mail.sender?.fullName || 'Unknown Sender' }}</div>
           <div *ngIf="mail.receivers && mail.receivers.length > 0" class="receivers-section">
@@ -236,8 +222,6 @@
         <span class="email-preview">{{ mail.body }}</span>
       </div>
 
-
-
       <span class="email-time">
         {{ currentFolder === 'trash' && mail.deletedDate ? (mail.deletedDate | date:'MMM d, y, h:mm a') : (mail.createdDate | date:'MMM d, y, h:mm a') }}
       </span>
@@ -246,17 +230,16 @@
         {{ mail.priority }}
       </div>
 
-      <!-- Action Buttons -->
       <div class="email-actions" (click)="$event.stopPropagation()">
-        
+
         <button *ngIf="currentFolder !== 'trash' && currentFolder !== 'draft'" class="action-btn" (click)="moveToTrash(mail.mailId)" title="Move to Trash">
           🗑️
         </button>
-        
+
         <button *ngIf="currentFolder === 'trash'" class="action-btn" (click)="restoreFromTrash(mail.mailId)" title="Restore">
           ♻️
         </button>
-        
+
         <button *ngIf="currentFolder === 'trash'" class="action-btn delete" (click)="deleteEmail(mail.mailId)" title="Delete Permanently">
           ❌
         </button>

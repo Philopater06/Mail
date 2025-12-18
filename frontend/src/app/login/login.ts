@@ -26,10 +26,9 @@ export class LoginComponent {
   showPassword = false;
 
   onLogin(): void {
-    // 1. Verify button click
+
     console.log('🔹 1. Button Clicked'); 
 
-    // 2. Check Form Validity
     console.log('🔹 2. Form Valid?', this.loginForm.valid);
     console.log('🔹 3. Form Values:', this.loginForm.value);
 
@@ -53,7 +52,7 @@ export class LoginComponent {
         if (response.isAuthenticated) {
           console.log('✅ Authorized! Navigating...');
           localStorage.setItem('user', response.userId);
-          // localStorage.setItem('username', response.fullName);
+
           this.router.navigate(['/folder/inbox']);
         } else {
           console.warn('⚠️ Login Rejected:', response.errorMSG);
