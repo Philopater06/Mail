@@ -242,7 +242,8 @@
   padding-right: 8px;
 }
 
-.user-folder .label-actions {
+.user-folder .label-actions,
+.user-folder .contact-actions {
   display: flex;
   gap: 4px;
   opacity: 0;
@@ -250,7 +251,8 @@
   transition: opacity 0.2s ease;
 }
 
-.user-folder:hover .label-actions {
+.user-folder:hover .label-actions,
+.user-folder:hover .contact-actions {
   opacity: 1;
 }
 

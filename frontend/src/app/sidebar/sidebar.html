@@ -72,7 +72,10 @@
           <span class="nav-text">{{ c.fullName }}</span>
           <span class="nav-subtext">{{ c.email }}</span>
         </div>
-        <button class="delete-btn" title="Delete contact" (click)="$event.stopPropagation(); deleteContact(c.id)">×</button>
+        <div class="contact-actions">
+          <button class="edit-btn" title="Edit contact" (click)="$event.stopPropagation(); updateContactPrompt(c.id, c.fullName, c.email)">✏️</button>
+          <button class="delete-btn" title="Delete contact" (click)="$event.stopPropagation(); deleteContact(c.id)">×</button>
+        </div>
       </li>
     </ul>
     <div *ngIf="!loadingContacts && !contacts.length" class="empty-state">

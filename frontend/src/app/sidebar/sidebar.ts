@@ -83,6 +83,36 @@ export class SidebarComponent implements OnInit {
     });
   }
 
+  updateContactPrompt(contactId: number, currentFullName: string, currentEmail: string): void {
+    const fullName = prompt('Enter contact name:', currentFullName);
+    if (fullName === null) { return; } // User clicked cancel
+    
+    const email = prompt('Enter contact email:', currentEmail);
+    if (email === null) { return; } // User clicked cancel
+    
+    if (!fullName.trim() || !email.trim()) {
+      alert('Both name and email are required');
+      return;
+    }
+    
+    const dto: ContactRequestDto = { fullName: fullName.trim(), email: email.trim() };
+    this.contactService.updateContact(contactId, dto).subscribe({
+      next: (response) => {
+        if (typeof response === 'string') {
+          alert(response);
+        } else {
+          alert('Contact updated successfully!');
+        }
+        this.fetchContacts();
+      },
+      error: (err) => {
+        const errorMsg = err.error || 'Failed to update contact';
+        alert(errorMsg);
+        console.error('Failed to update contact', err);
+      }
+    });
+  }
+
   deleteContact(id: number): void {
     if (!confirm('Delete this contact?')) { return; }
     this.contactService.deleteContact(id).subscribe({
