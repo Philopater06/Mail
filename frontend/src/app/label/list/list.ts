@@ -1,18 +1,20 @@
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { LabelService } from '../../Services/label.service';
-import { Mail, User } from '../../Services/mail.service';
+import { MailService, Mail, PaginatedDto, MailFilterDto, SortStrategyDto } from '../../Services/mail.service';
 
 @Component({
   selector: 'app-label-list',
   standalone: true,
   templateUrl: './list.html',
   styleUrls: ['./list.css'],
-  imports: [CommonModule, RouterModule]
+  imports: [CommonModule, RouterModule, FormsModule]
 })
 export class LabelListComponent implements OnInit {
   private labelService = inject(LabelService);
+  private mailService = inject(MailService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
@@ -20,6 +22,30 @@ export class LabelListComponent implements OnInit {
   mails: Mail[] = [];
   isLoading = true;
   labelName = '';
+  currentPage: number = 1;
+  totalPages: number = 1;
+  
+  // Search and filter states
+  searchWord = signal('');
+  isFilterMode = signal(false);
+  showFilterPanel = signal(false);
+  
+  // Filter criteria
+  filterCriteria: MailFilterDto = {
+    sender: '',
+    receiver: '',
+    subject: '',
+    body: '',
+    priority: 0,
+    attachment: false,
+    createdDate: '',
+    sorting: { method: 'byDate', sortBy: 'desc' }
+  };
+
+  // Sorting options
+  sortMethod: 'byDate' | 'byPriority' = 'byDate';
+  sortOrder: 'asc' | 'desc' = 'desc';
+
   readonly userId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!) : 1;
 
   ngOnInit() {
@@ -35,42 +61,140 @@ export class LabelListComponent implements OnInit {
 
   loadMails() {
     this.isLoading = true;
-    console.log('📧 Loading mails for label:', {
-      labelName: this.labelName,
-      userId: this.userId
-    });
-    
-    this.labelService.getMailsByLabel(this.userId, this.labelName).subscribe({
-      next: (mails) => {
-        console.log('✅ Received mails from backend:', mails);
-        console.log('Mails count:', mails?.length);
-        
-        this.mails = Array.isArray(mails) ? mails : [];
+    this.mails = [];
+
+    if (this.isFilterMode()) {
+      this.loadMailsByFilter();
+    } else {
+      this.loadMailsBySearch();
+    }
+  }
+
+  private loadMailsBySearch() {
+    const sorting: SortStrategyDto = {
+      method: this.sortMethod,
+      sortBy: this.sortOrder
+    };
+
+    this.mailService.paginateBySearch(
+      this.userId,
+      this.labelName, // Pass label name as type
+      this.searchWord(),
+      sorting,
+      this.currentPage
+    ).subscribe({
+      next: (data: PaginatedDto) => {
+        this.mails = data.mails;
+        this.totalPages = data.totalPages;
         this.isLoading = false;
+        console.log(`✅ Loaded label ${this.labelName} emails via SEARCH`, this.mails);
         this.cdr.detectChanges();
-        
-        console.log('✅ Mails loaded successfully. Count:', this.mails.length);
       },
       error: (err) => {
-        console.error('❌ Error loading mails for label:', err);
-        console.error('Error details:', {
-          status: err.status,
-          error: err.error,
-          message: err.message,
-          url: err.url
-        });
-        
-        let errorMsg = 'Failed to load emails';
-        if (typeof err.error === 'string') {
-          errorMsg = err.error;
-        }
-        alert(errorMsg);
-        
+        console.error('❌ Error loading emails by search:', err);
         this.mails = [];
         this.isLoading = false;
         this.cdr.detectChanges();
       }
     });
+  }
+
+  private loadMailsByFilter() {
+    this.filterCriteria.sorting = {
+      method: this.sortMethod,
+      sortBy: this.sortOrder
+    };
+
+    this.mailService.paginateByFilter(
+      this.userId,
+      this.labelName, // Pass label name as type
+      this.filterCriteria,
+      this.currentPage
+    ).subscribe({
+      next: (data: PaginatedDto) => {
+        this.mails = data.mails;
+        this.totalPages = data.totalPages;
+        this.isLoading = false;
+        console.log(`✅ Loaded label ${this.labelName} emails via FILTER`, this.mails);
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('❌ Error loading emails by filter:', err);
+        this.mails = [];
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  onSearch(word: string) {
+    this.searchWord.set(word);
+    this.isFilterMode.set(false);
+    this.filterCriteria = {
+      sender: '', receiver: '', subject: '', body: '',
+      priority: 0, attachment: false, createdDate: '',
+      sorting: { method: this.sortMethod, sortBy: this.sortOrder }
+    };
+    this.showFilterPanel.set(false);
+    this.currentPage = 1;
+    this.loadMails();
+  }
+
+  toggleFilterPanel() {
+    this.showFilterPanel.update(value => !value);
+  }
+
+  applyFilters() {
+    const cleanedFilters: MailFilterDto = {
+      sender: this.filterCriteria.sender?.trim() || '',
+      receiver: this.filterCriteria.receiver?.trim() || '',
+      subject: this.filterCriteria.subject?.trim() || '',
+      body: this.filterCriteria.body?.trim() || '',
+      priority: this.filterCriteria.priority || 0,
+      attachment: this.filterCriteria.attachment || false,
+      createdDate: this.filterCriteria.createdDate || '',
+      sorting: { method: this.sortMethod, sortBy: this.sortOrder }
+    };
+
+    const hasFilters = cleanedFilters.sender || cleanedFilters.receiver || 
+                      cleanedFilters.subject || cleanedFilters.body || 
+                      (cleanedFilters.priority && cleanedFilters.priority > 0) ||
+                      cleanedFilters.attachment || cleanedFilters.createdDate;
+
+    if (hasFilters) {
+      this.filterCriteria = cleanedFilters;
+      this.isFilterMode.set(true);
+      this.searchWord.set('');
+      this.currentPage = 1;
+      this.loadMails();
+    } else {
+      alert('Please enter at least one filter criterion');
+    }
+  }
+
+  resetFilters() {
+    this.filterCriteria = {
+      sender: '', receiver: '', subject: '', body: '',
+      priority: 0, attachment: false, createdDate: '',
+      sorting: { method: this.sortMethod, sortBy: this.sortOrder }
+    };
+    this.isFilterMode.set(false);
+    this.searchWord.set('');
+    this.showFilterPanel.set(false);
+    this.currentPage = 1;
+    this.loadMails();
+  }
+
+  onSortChange() {
+    this.currentPage = 1;
+    this.loadMails();
+  }
+
+  changePage(page: number) {
+    if (page >= 1 && page <= this.totalPages) {
+      this.currentPage = page;
+      this.loadMails();
+    }
   }
 
   openEmail(mailId: number) {

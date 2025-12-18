@@ -5,6 +5,62 @@
     <h2>🏷️ {{ labelName }}</h2>
   </div>
 
+  <!-- Search and Filter Controls -->
+  <div class="search-filter-section">
+    <div class="search-bar">
+      <input 
+        type="text" 
+        placeholder="Search emails..." 
+        [value]="searchWord()"
+        (input)="onSearch($any($event.target).value)"
+        class="search-input"
+      />
+      <button class="icon-btn" (click)="onSearch(searchWord())">🔍</button>
+    </div>
+
+    <div class="sorting-controls">
+      <select [(ngModel)]="sortMethod" (change)="onSortChange()" class="sort-select">
+        <option value="byDate">Sort by Date</option>
+        <option value="byPriority">Sort by Priority</option>
+      </select>
+      <select [(ngModel)]="sortOrder" (change)="onSortChange()" class="sort-select">
+        <option value="desc">Descending</option>
+        <option value="asc">Ascending</option>
+      </select>
+    </div>
+
+    <button class="filter-toggle-btn" (click)="toggleFilterPanel()">
+      {{ showFilterPanel() ? '❌ Hide Filters' : '🔍 Show Filters' }}
+    </button>
+  </div>
+
+  <!-- Filter Panel -->
+  <div class="filter-panel" *ngIf="showFilterPanel()">
+    <h4>Filter Emails</h4>
+    <div class="filter-inputs">
+      <input type="text" placeholder="Sender email" [(ngModel)]="filterCriteria.sender" class="filter-input" />
+      <input type="text" placeholder="Receiver email" [(ngModel)]="filterCriteria.receiver" class="filter-input" />
+      <input type="text" placeholder="Subject" [(ngModel)]="filterCriteria.subject" class="filter-input" />
+      <input type="text" placeholder="Body text" [(ngModel)]="filterCriteria.body" class="filter-input" />
+      <select [(ngModel)]="filterCriteria.priority" class="filter-input">
+        <option [ngValue]="0">Any Priority</option>
+        <option [ngValue]="1">Priority 1</option>
+        <option [ngValue]="2">Priority 2</option>
+        <option [ngValue]="3">Priority 3</option>
+        <option [ngValue]="4">Priority 4</option>
+      </select>
+      <label class="filter-checkbox">
+        <input type="checkbox" [(ngModel)]="filterCriteria.attachment" />
+        Has Attachment
+      </label>
+      <input type="date" [(ngModel)]="filterCriteria.createdDate" class="filter-input" placeholder="Created Date" />
+    </div>
+    <div class="filter-actions">
+      <button class="apply-filter-btn" (click)="applyFilters()">Apply Filters</button>
+      <button class="reset-filter-btn" (click)="resetFilters()">Reset</button>
+    </div>
+  </div>
+
   <!-- Loading State -->
   <div *ngIf="isLoading" class="loading-state">
     <div class="spinner large">↻</div>
@@ -47,5 +103,12 @@
       </div>
     </li>
   </ul>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="!isLoading && totalPages > 1">
+    <button [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)" class="page-btn">Previous</button>
+    <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+    <button [disabled]="currentPage === totalPages" (click)="changePage(currentPage + 1)" class="page-btn">Next</button>
+  </div>
 
 </div>
