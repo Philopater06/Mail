@@ -43,6 +43,25 @@
       <span class="section-title">Contacts</span>
       <button class="icon-btn" title="Add new contact" (click)="addContactPrompt()">+</button>
     </div>
+    
+    <!-- Contact Search and Sort Controls -->
+    <div class="contact-controls">
+      <div class="search-box">
+        <input 
+          type="text" 
+          [(ngModel)]="contactSearchQuery" 
+          (keyup.enter)="searchContacts()"
+          placeholder="Search contacts..."
+          class="search-input"
+        />
+        <button class="search-btn" title="Search" (click)="searchContacts()">🔍</button>
+        <button class="clear-btn" *ngIf="contactSearchQuery" title="Clear search" (click)="clearContactSearch()">×</button>
+      </div>
+      <button class="sort-btn" title="Sort contacts" (click)="toggleSortDirection()">
+        {{ contactSortDirection === 'asc' ? '⬆️' : '⬇️' }} Sort
+      </button>
+    </div>
+    
     <div *ngIf="loadingContacts" class="empty-state">
       <p>Loading contacts…</p>
     </div>
@@ -74,7 +93,10 @@
       <li class="nav-item user-folder" *ngFor="let label of labels" [routerLink]="['/label', label.labelName]" routerLinkActive="active-link">
         <span class="nav-icon">🏷️</span>
         <span class="nav-text">{{ label.labelName }}</span>
-        <button class="delete-btn" title="Delete label" (click)="$event.stopPropagation(); deleteLabel(label.labelId)">×</button>
+        <div class="label-actions">
+          <button class="edit-btn" title="Rename label" (click)="$event.stopPropagation(); renameLabel(label.labelId, label.labelName)">✏️</button>
+          <button class="delete-btn" title="Delete label" (click)="$event.stopPropagation(); deleteLabel(label.labelId)">×</button>
+        </div>
       </li>
     </ul>
     <div *ngIf="!loadingLabels && !labels.length" class="empty-state">

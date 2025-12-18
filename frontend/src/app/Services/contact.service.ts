@@ -134,4 +134,29 @@ export class ContactService {
       })
     );
   }
+
+  /**
+   * Backend Endpoint: GET /contacts/sort?userId={userId}&direction={direction}
+   * Returns: List<Contact>
+   * 
+   * Sorts contacts by full name
+   * Direction: 'asc' for ascending (default), 'desc' for descending
+   */
+  sortContacts(userId: number, direction: string = 'asc'): Observable<Contact[]> {
+    console.log(`🔄 Calling sortContacts - UserId: ${userId}, Direction: ${direction}`);
+    
+    const params = new HttpParams()
+      .set('userId', userId.toString())
+      .set('direction', direction);
+    
+    return this.http.get<Contact[]>(
+      `${this.apiUrl}/contacts/sort`,
+      { params }
+    ).pipe(
+      tap(response => {
+        console.log(`✅ sortContacts Response:`, response);
+        console.log(`   - Returned ${response.length} sorted contacts`);
+      })
+    );
+  }
 }

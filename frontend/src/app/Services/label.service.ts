@@ -58,4 +58,9 @@ export class LabelService {
       responseType: 'text' as 'json'
     });
   }
+
+  renameLabel(userId: number, labelId: number, newName: string): Observable<Label> {
+    const request: LabelRequestDto = { userId, name: newName };
+    return this.http.put<Label>(`${this.baseUrl}/${labelId}`, request);
+  }
 }

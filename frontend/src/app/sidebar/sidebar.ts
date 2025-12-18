@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { ComposeService } from '../Services/compose.service';
 import { ContactService, Contact, ContactRequestDto } from '../Services/contact.service';
 import { LabelService } from '../Services/label.service';
@@ -11,7 +12,7 @@ import { Label } from '../models/label.model';
   standalone: true,
   templateUrl: './sidebar.html',
   styleUrls: ['./sidebar.css'],
-  imports: [CommonModule, RouterModule]
+  imports: [CommonModule, RouterModule, FormsModule]
 })
 export class SidebarComponent implements OnInit {
   protected readonly composeService = inject(ComposeService);
@@ -25,6 +26,10 @@ export class SidebarComponent implements OnInit {
   loadingLabels = false;
   error?: string;
   userId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!) : 1;
+  
+  // Contact search and sort
+  contactSearchQuery: string = '';
+  contactSortDirection: string = 'asc';
 
   openCompose(): void {
     this.composeService.open();
@@ -97,6 +102,62 @@ export class SidebarComponent implements OnInit {
     this.composeService.open(email);
   }
 
+  searchContacts(): void {
+    if (!this.contactSearchQuery || this.contactSearchQuery.trim() === '') {
+      this.fetchContacts();
+      return;
+    }
+    
+    this.loadingContacts = true;
+    this.error = undefined;
+    this.cdr.markForCheck();
+    
+    this.contactService.searchContacts(this.userId, this.contactSearchQuery.trim()).subscribe({
+      next: (list) => {
+        this.contacts = list;
+        this.loadingContacts = false;
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Failed to search contacts:', err);
+        this.contacts = [];
+        this.error = 'Could not search contacts';
+        this.loadingContacts = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  sortContacts(): void {
+    this.loadingContacts = true;
+    this.error = undefined;
+    this.cdr.markForCheck();
+    
+    this.contactService.sortContacts(this.userId, this.contactSortDirection).subscribe({
+      next: (list) => {
+        this.contacts = list;
+        this.loadingContacts = false;
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Failed to sort contacts:', err);
+        this.error = 'Could not sort contacts';
+        this.loadingContacts = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  toggleSortDirection(): void {
+    this.contactSortDirection = this.contactSortDirection === 'asc' ? 'desc' : 'asc';
+    this.sortContacts();
+  }
+
+  clearContactSearch(): void {
+    this.contactSearchQuery = '';
+    this.fetchContacts();
+  }
+
   fetchLabels(): void {
     this.loadingLabels = true;
     this.labelService.getAllLabels(this.userId).subscribe({
@@ -161,6 +222,42 @@ export class SidebarComponent implements OnInit {
         const errorMsg = err.error || 'Failed to delete label';
         alert(errorMsg);
         console.error('Failed to delete label', err);
+      }
+    });
+  }
+
+  renameLabel(labelId: number, currentName: string): void {
+    const newName = prompt('Enter new label name:', currentName);
+    if (!newName || newName.trim() === '' || newName.trim() === currentName) { return; }
+    
+    console.log('✏️ Renaming label:', { labelId, oldName: currentName, newName: newName.trim() });
+    
+    this.labelService.renameLabel(this.userId, labelId, newName.trim()).subscribe({
+      next: (response) => {
+        console.log('✅ Label renamed successfully:', response);
+        alert(`Label renamed to "${newName.trim()}" successfully!`);
+        this.fetchLabels();
+      },
+      error: (err) => {
+        console.error('❌ Error renaming label:', err);
+        
+        let errorMsg = 'Failed to rename label';
+        if (typeof err.error === 'string') {
+          if (err.error.includes('already label with this name')) {
+            errorMsg = 'A label with this name already exists. Please choose a different name.';
+          } else if (err.error.includes('not found')) {
+            errorMsg = 'Label not found. It may have been deleted.';
+          } else if (err.error.includes('do not own')) {
+            errorMsg = 'You do not have permission to rename this label.';
+          } else {
+            errorMsg = err.error;
+          }
+        } else if (err.error?.message) {
+          errorMsg = err.error.message;
+        }
+        
+        alert(errorMsg);
+        console.error('Failed to rename label', err);
       }
     });
   }
