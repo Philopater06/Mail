@@ -20,6 +20,7 @@
     <div class="action-bar">
       <button class="btn-secondary" (click)="goBack()">← Back</button>
         <div class="action-buttons">
+          <button *ngIf="currentFolder !== 'trash'" class="btn-primary" (click)="addToLabel()">🏷️ Label</button>
           <button *ngIf="currentFolder !== 'trash' && currentFolder !== 'draft'" class="btn-danger" (click)="moveToTrash()">🗑️ Trash</button>
           <button *ngIf="currentFolder === 'trash'" class="btn-primary" (click)="restoreFromTrash()">♻️ Restore</button>
           <button *ngIf="currentFolder === 'trash'" class="btn-danger" (click)="deleteEmail()">❌ Delete</button>
