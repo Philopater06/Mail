@@ -118,12 +118,23 @@ export class SidebarComponent implements OnInit {
     const labelName = prompt('Enter label name');
     if (!labelName || labelName.trim() === '') { return; }
     
-    this.labelService.createLabel({ userId: this.userId, name: labelName.trim() }).subscribe({
+    const request = { userId: this.userId, name: labelName.trim() };
+    console.log('🏷️ Creating label:', request);
+    
+    this.labelService.createLabel(request).subscribe({
       next: (response) => {
+        console.log('✅ Label created successfully:', response);
         alert('Label created successfully!');
         this.fetchLabels();
       },
       error: (err) => {
+        console.error('❌ Error creating label:', err);
+        console.error('Error details:', {
+          status: err.status,
+          error: err.error,
+          message: err.message
+        });
+        
         let errorMsg = 'Failed to create label';
         if (typeof err.error === 'string') {
           errorMsg = err.error;

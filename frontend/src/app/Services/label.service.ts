@@ -47,4 +47,15 @@ export class LabelService {
       .set('name', labelName);
     return this.http.get<Mail[]>(`${this.baseUrl}/mails`, { params });
   }
+
+  bulkMoveToLabel(userId: number, oldLabelId: number, newLabelId: number, mailIds: number[]): Observable<string> {
+    const request: MoveMailRequestDto = {
+      oldLabelId,
+      newLabelId,
+      mailIds
+    };
+    return this.http.put<string>(`http://localhost:8081/select/moveToLabel/${userId}`, request, {
+      responseType: 'text' as 'json'
+    });
+  }
 }

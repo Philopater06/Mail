@@ -32,6 +32,7 @@ public class LabelService {
   @Autowired
   private MailRepository mailRepository;
 
+  @Transactional
   public ResponseEntity<?> createLabel(Long userId, String name) {
     if (labelRepository.existsByUser_UserIdAndLabelName(userId, name)) {
       return ResponseEntity.badRequest().body("Label already exists");
@@ -47,6 +48,7 @@ public class LabelService {
       .user(user)
       .build();
     labelRepository.save(label);
+    System.out.println("Label created: " + label.getLabelName());
 
     return ResponseEntity.ok(label);
   }
@@ -96,15 +98,10 @@ public class LabelService {
       return ResponseEntity.badRequest().body("Mail not found");
     }
 
-    if (labelRepository.existsByUser_UserIdAndMail_MailId( userId, mail.getMailId())) {
-      return ResponseEntity.badRequest().body("Mail already exists in this label");
+    if (!mail.getLabel().contains(label)) {
+      mail.getLabel().add(label);
     }
 
-    if (mail.getLabel().contains(label)) {
-      return ResponseEntity.badRequest().body("Mail already exists in this folder");
-    }
-
-    mail.getLabel().add(label);
     mailRepository.save(mail);
     return ResponseEntity.ok(mail);
   }
@@ -117,36 +114,54 @@ public class LabelService {
       return ResponseEntity.badRequest().body("Mail not found");
     }
 
-    Label oldLabel = labelRepository.findById(oldLabelId).orElse(null);
-    if (oldLabel == null) {
-      return ResponseEntity.badRequest().body("Old label not found");
-    }
-
+    // 1. ALWAYS validate the New Label
     Label newLabel = labelRepository.findById(newLabelId).orElse(null);
     if (newLabel == null) {
       return ResponseEntity.badRequest().body("New label not found");
     }
 
-
-    if (!oldLabel.getUser().getUserId().equals(userId) ||
-      !newLabel.getUser().getUserId().equals(userId)) {
-      return ResponseEntity.badRequest().body("Access denied: You do not own these labels");
+    if (!newLabel.getUser().getUserId().equals(userId)) {
+      return ResponseEntity.badRequest().body("Access denied: You do not own the destination label");
     }
 
     List<Label> mailLabels = mail.getLabel();
 
-    if (!mailLabels.contains(oldLabel)) {
-      return ResponseEntity.badRequest().body("Mail does not have the specified old label");
+    // 2. HANDLE OLD LABEL LOGIC
+    // Only try to find and remove old label if a valid ID (> 0) is provided
+    if (oldLabelId != null && oldLabelId > 0) {
+      Label oldLabel = labelRepository.findById(oldLabelId).orElse(null);
+
+      if (oldLabel == null) {
+        return ResponseEntity.badRequest().body("Old label not found");
+      }
+
+      if (!oldLabel.getUser().getUserId().equals(userId)) {
+        return ResponseEntity.badRequest().body("Access denied: You do not own the source label");
+      }
+
+      if (mailLabels.contains(oldLabel)) {
+        mailLabels.remove(oldLabel);
+      } else {
+        // Optional: decide if you want to throw error if mail wasn't in old label
+        // For now, we can ignore or return error.
+        // return ResponseEntity.badRequest().body("Mail was not in the source label");
+      }
     }
 
-    mailLabels.remove(oldLabel);
-
+    // 3. ADD TO NEW LABEL
+    // Prevent duplicates
     if (!mailLabels.contains(newLabel)) {
       mailLabels.add(newLabel);
     }
 
     mailRepository.save(mail);
-    return ResponseEntity.ok("Mail moved to new label successfully");
+
+    // Return appropriate message based on action
+    String msg = (oldLabelId != null && oldLabelId > 0)
+      ? "Mail moved successfully"
+      : "Mail added to label successfully";
+
+    return ResponseEntity.ok(msg);
   }
 
 

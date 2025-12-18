@@ -20,6 +20,9 @@ public class SelectService {
     @Autowired
     private DraftService draftService;
 
+    @Autowired
+    private LabelService labelService;
+
     @Transactional
     public ResponseEntity<?> deleteDraft(Long userId,List<Mail> mails){
         for (Mail mail : mails) {
@@ -42,6 +45,16 @@ public class SelectService {
       for (Mail mail : mails) {
         Long mailId = mail.getMailId();
         trashService.restoreFromTrash(userId,mailId);
+      }
+      return ResponseEntity.ok("moved to trash");
+    }
+    @Transactional
+    public ResponseEntity<?> moveToLabel(Long userId, Long oldLabelId, Long newLabelId, List<Long> mails){
+      for (Long mailId : mails) {
+        ResponseEntity<?> response = labelService.moveMailToLabel(userId, mailId, oldLabelId, newLabelId);
+        if (!response.getStatusCode().is2xxSuccessful()) {
+          return response;
+        }
       }
       return ResponseEntity.ok("moved to trash");
     }

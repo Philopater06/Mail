@@ -15,7 +15,8 @@ export interface MailToLabelRequestDto {
 }
 
 export interface MoveMailRequestDto {
-  mailId: number;
+  mailId?: number;
   oldLabelId: number;
   newLabelId: number;
+  mailIds?: number[];
 }

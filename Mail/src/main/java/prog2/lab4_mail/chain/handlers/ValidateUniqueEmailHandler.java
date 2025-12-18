@@ -9,23 +9,21 @@ import prog2.lab4_mail.repository.UserRepository;
 
 @Component
 public class ValidateUniqueEmailHandler extends AuthHandler {
-    @Autowired
-    private UserRepository userRepository;
+  @Autowired
+  private UserRepository userRepository;
 
-    @Override
-    public boolean handle(UserRequestDto request) {
-        System.out.println(this.getClass().getSimpleName() + " EMAIL=" + request.getEmail());
-        if (!isEmailUnique(request.getEmail())) {
-            request.setIsAuthenticated(false);
-            request.setErrorMSG("Email is already in use");
-            return false;
-        }
-        
-        return handleNext(request);
+  @Override
+  public boolean handle(UserRequestDto request) {
+    if (!isEmailUnique(request.getEmail())) {
+      request.setIsAuthenticated(false);
+      request.setErrorMSG("Email is already in use");
+      return false;
     }
 
-    private boolean isEmailUnique(String email) {
-        return userRepository.findByEmail(email)!=null;
-    }
+    return handleNext(request);
+  }
 
+  private boolean isEmailUnique(String email) {
+    return !userRepository.existsByEmail(email);
+  }
 }

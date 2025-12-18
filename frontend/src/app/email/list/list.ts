@@ -5,6 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { MailService, Mail, PaginatedDto, MailFilterDto, SortStrategyDto } from '../../Services/mail.service';
 import { TrashService } from '../../Services/trash.service';
 import { ComposeService } from '../../Services/compose.service';
+import { LabelService } from '../../Services/label.service';
+import { Label } from '../../models/label.model';
 import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-list',
@@ -19,6 +21,7 @@ export class ListComponent implements OnInit,OnDestroy {
   private route = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
   private composeService = inject(ComposeService);
+  private labelService = inject(LabelService);
   private refreshSubscription: Subscription | undefined;
 
   emailList: Mail[] = [];
@@ -30,6 +33,10 @@ export class ListComponent implements OnInit,OnDestroy {
   // Bulk selection states
   selectedEmails: Set<number> = new Set();
   selectAll: boolean = false;
+
+  // Label management
+  showLabelDropdown: boolean = false;
+  availableLabels: Label[] = [];
 
   // Search and filter states
   searchWord = signal('');
@@ -55,6 +62,7 @@ export class ListComponent implements OnInit,OnDestroy {
   readonly userId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!) : 1;
 
   ngOnInit() {
+    this.loadLabels();
     this.route.paramMap.subscribe(params => {
       this.currentFolder = params.get('mailbox') || 'inbox';
       this.currentPage = 1;
@@ -560,5 +568,104 @@ export class ListComponent implements OnInit,OnDestroy {
     } else {
       alert(`${action} ${completed} email(s). ${errors} failed.`);
     }
+  }
+
+  // ========== LABEL OPERATIONS ==========
+
+  /**
+   * Load all available labels for the user
+   */
+  loadLabels() {
+    this.labelService.getAllLabels(this.userId).subscribe({
+      next: (labels) => {
+        this.availableLabels = labels;
+        console.log('✅ Loaded labels:', labels);
+      },
+      error: (err) => {
+        console.error('❌ Error loading labels:', err);
+        this.availableLabels = [];
+      }
+    });
+  }
+
+  /**
+   * Toggle label dropdown visibility
+   */
+  toggleLabelDropdown() {
+    this.showLabelDropdown = !this.showLabelDropdown;
+  }
+
+  /**
+   * Bulk move selected emails to a label
+   * Uses oldLabelId = 0 (no old label) and newLabelId = selected label
+   */
+  bulkMoveToLabel(labelId: number) {
+    const count = this.getSelectedCount();
+    if (count === 0) {
+      alert('Please select emails to move to label');
+      return;
+    }
+    let oldLabelId = 0;
+
+    const selectedIds = Array.from(this.selectedEmails);
+    const selectedLabel = this.availableLabels.find(l => l.labelId === labelId);
+    const labelName = selectedLabel?.labelName || 'label';
+
+    console.log('📧 Moving emails to label:', {
+      count,
+      labelId,
+      labelName,
+      mailIds: selectedIds
+    });
+
+    // Use oldLabelId = 0 to indicate adding to label (not moving from another label)
+    this.labelService.bulkMoveToLabel(this.userId, oldLabelId, labelId, selectedIds).subscribe({
+      next: (response) => {
+        console.log(`✅ Bulk moved ${count} emails to label`, response);
+        
+        // Check if response indicates some emails failed
+        if (typeof response === 'string' && response.includes('failed')) {
+          alert(response); // Show the backend's detailed message
+        } else {
+          alert(`✅ Successfully added ${count} email(s) to "${labelName}"`);
+        }
+        
+        this.clearSelection();
+        this.showLabelDropdown = false;
+        this.loadEmails();
+        this.loadLabels(); // Refresh labels to show updated counts
+      },
+      error: (err) => {
+        console.error(`❌ Error bulk moving emails to label:`, err);
+        console.error('Error details:', {
+          status: err.status,
+          error: err.error,
+          message: err.message
+        });
+        
+        let errorMsg = 'Error moving emails to label';
+        
+        // Check for specific error messages from backend
+        if (typeof err.error === 'string') {
+          if (err.error.includes('already exists in this label') || 
+              err.error.includes('already in')) {
+            errorMsg = `⚠️ Cannot add emails: One or more emails are already in the "${labelName}" label.\n\nEmails can only be in one label at a time.`;
+          } else if (err.error.includes('Mail not found')) {
+            errorMsg = '❌ One or more emails not found. They may have been deleted.';
+          } else if (err.error.includes('Label not found')) {
+            errorMsg = `❌ Label "${labelName}" not found. It may have been deleted.`;
+          } else if (err.error.includes('Access denied')) {
+            errorMsg = '❌ You do not have permission to modify this label.';
+          } else {
+            errorMsg = err.error;
+          }
+        } else if (err.error?.message) {
+          errorMsg = err.error.message;
+        }
+        
+        alert(errorMsg);
+        this.showLabelDropdown = false;
+      }
+    });
   }
 }

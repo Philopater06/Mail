@@ -15,12 +15,16 @@ import java.util.List;
 //@AllArgsConstructor
 //@NoArgsConstructor
 //@Builder(toBuilder = true)
+@Table(name = "label", uniqueConstraints = {
+  @UniqueConstraint(columnNames = {"label_name", "user_id"})
+})
 public class Label {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long labelId;
 
-  @Column(name = "label_name", nullable = false,unique = true)
+//  @Column(name = "label_name", nullable = false,unique = true)
+  @Column(name = "label_name", nullable = false)
   private String labelName;
 
   @ManyToOne

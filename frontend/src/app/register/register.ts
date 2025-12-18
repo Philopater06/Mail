@@ -18,8 +18,8 @@ export class RegisterComponent {
 
   registerForm = this.fb.group({
     name: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    email: ['', Validators.required],
+    password: ['', Validators.required],
     confirmPassword: ['', Validators.required],
   });
 
@@ -38,6 +38,7 @@ export class RegisterComponent {
     // Reset backend errors
     this.clearBackendErrors();
 
+    this.passwordsMismatch = false;
     // Log form validity
     console.log('🔹 2. Form Valid?', this.registerForm.valid);
     console.log('🔹 3. Form Values:', this.registerForm.value);

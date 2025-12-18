@@ -20,9 +20,10 @@ export class LabelListComponent implements OnInit {
   mails: Mail[] = [];
   isLoading = true;
   labelName = '';
-  userId = 1;
+  readonly userId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!) : 1;
 
   ngOnInit() {
+    console.log('Label list component initialized with userId:', this.userId);
     this.route.paramMap.subscribe(params => {
       const labelName = params.get('labelName');
       if (labelName) {
@@ -34,21 +35,37 @@ export class LabelListComponent implements OnInit {
 
   loadMails() {
     this.isLoading = true;
-    console.log('Loading mails for label:', this.labelName);
+    console.log('📧 Loading mails for label:', {
+      labelName: this.labelName,
+      userId: this.userId
+    });
+    
     this.labelService.getMailsByLabel(this.userId, this.labelName).subscribe({
       next: (mails) => {
-        console.log('Received mails:', mails);
-        console.log('Mails length:', mails?.length);
-        console.log('Mails array:', JSON.stringify(mails));
+        console.log('✅ Received mails from backend:', mails);
+        console.log('Mails count:', mails?.length);
+        
         this.mails = Array.isArray(mails) ? mails : [];
         this.isLoading = false;
         this.cdr.detectChanges();
-        console.log('After assignment - mails.length:', this.mails.length);
-        console.log('After assignment - isLoading:', this.isLoading);
+        
+        console.log('✅ Mails loaded successfully. Count:', this.mails.length);
       },
       error: (err) => {
-        console.error('Error loading mails for label:', err);
-        alert('Failed to load emails: ' + (err.error || err.message));
+        console.error('❌ Error loading mails for label:', err);
+        console.error('Error details:', {
+          status: err.status,
+          error: err.error,
+          message: err.message,
+          url: err.url
+        });
+        
+        let errorMsg = 'Failed to load emails';
+        if (typeof err.error === 'string') {
+          errorMsg = err.error;
+        }
+        alert(errorMsg);
+        
         this.mails = [];
         this.isLoading = false;
         this.cdr.detectChanges();

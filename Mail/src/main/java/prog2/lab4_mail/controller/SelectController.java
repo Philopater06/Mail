@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import prog2.lab4_mail.DTO.MailRequestDto;
+import prog2.lab4_mail.DTO.MoveMailRequestDto;
 import prog2.lab4_mail.Service.MailService;
 import prog2.lab4_mail.Service.SelectService;
 import prog2.lab4_mail.entity.Mail;
@@ -31,5 +32,10 @@ public class SelectController {
     @DeleteMapping("/restoreMail/{userId}")
     public ResponseEntity<?> restoreMail(@PathVariable Long userId,@RequestBody List<Mail> drafts) {
       return selectService.restoreMail(userId,drafts);
+    }
+
+    @PutMapping("/moveToLabel/{userId}")
+    public ResponseEntity<?> moveToLabel(@PathVariable Long userId,@RequestBody MoveMailRequestDto request) {
+      return selectService.moveToLabel( userId, request.getOldLabelId() , request.getNewLabelId() ,request.getMailIds() );
     }
 }

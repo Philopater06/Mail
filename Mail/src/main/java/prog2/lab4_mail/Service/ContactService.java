@@ -9,6 +9,7 @@ import prog2.lab4_mail.entity.User;
 import prog2.lab4_mail.repository.ContactRepository;
 import prog2.lab4_mail.repository.UserRepository; // Assuming you have this
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -88,9 +89,20 @@ public class ContactService {
 
     // SEARCH CONTACT
     public List<Contact> searchContacts(Long userId, String query) {
+        String lowerCaseQuery = query.toLowerCase();
         return contactRepository.findAllByUser_UserId(userId).stream()
-                .filter(c -> c.getEmail().contains(query) ||
-                        c.getFullName().contains(query))
+                .filter(c -> c.getEmail().contains(lowerCaseQuery) ||
+                        c.getFullName().contains(lowerCaseQuery))
                 .toList();
     }
+
+  public List<Contact> sortContacts(Long userId, String direction) {
+    List<Contact> contacts = contactRepository.findAllByUser_UserId(userId);
+    if ("desc".equalsIgnoreCase(direction)) {
+      contacts.sort(Comparator.comparing(Contact::getFullName, String.CASE_INSENSITIVE_ORDER).reversed());
+    } else {
+      contacts.sort(Comparator.comparing(Contact::getFullName, String.CASE_INSENSITIVE_ORDER));
+    }
+    return contacts;
+  }
 }

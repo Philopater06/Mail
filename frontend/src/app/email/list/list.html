@@ -20,6 +20,30 @@
       <button *ngIf="currentFolder !== 'trash' && currentFolder !== 'draft'" class="bulk-btn trash" (click)="bulkMoveToTrash()">
         🗑️ Move to Trash
       </button>
+
+      <!-- Move to Label Button -->
+      <button *ngIf="currentFolder !== 'trash' && currentFolder !== 'draft'" class="bulk-btn label" (click)="toggleLabelDropdown()">
+        🏷️ Move to Label
+      </button>
+
+      <!-- Label Dropdown -->
+      <div class="label-dropdown" *ngIf="showLabelDropdown" (click)="$event.stopPropagation()">
+        <div class="label-dropdown-header">
+          <span>Select a label</span>
+          <button class="close-dropdown-btn" (click)="toggleLabelDropdown()">✕</button>
+        </div>
+        <div class="label-list">
+          <div *ngIf="availableLabels.length === 0" class="no-labels">
+            No labels available. Create one first!
+          </div>
+          <button 
+            *ngFor="let label of availableLabels" 
+            class="label-item-btn"
+            (click)="bulkMoveToLabel(label.labelId)">
+            {{ label.labelName }}
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 

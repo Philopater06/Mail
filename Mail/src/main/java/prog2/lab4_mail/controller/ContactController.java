@@ -47,4 +47,9 @@ public class ContactController {
     public List<Contact> search(@RequestParam Long userId, @RequestParam String query) {
         return contactService.searchContacts(userId, query);
     }
+
+    @GetMapping("/sort")
+    public List<Contact> sort(@RequestParam Long userId, @RequestParam(defaultValue = "asc") String direction) {
+      return contactService.sortContacts(userId, direction);
+    }
 }

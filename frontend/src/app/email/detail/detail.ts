@@ -421,19 +421,47 @@ export class DetailComponent implements OnInit {
       return;
     }
 
+    console.log('📧 Adding email to label:', {
+      userId: this.userId,
+      labelId: label.labelId,
+      mailId: this.email!.mailId
+    });
+
     this.labelService.addMailToLabel(this.userId, label.labelId, this.email!.mailId).subscribe({
-      next: () => {
-        alert(`Email added to label "${label!.labelName}"`);
+      next: (response) => {
+        console.log('✅ Email added to label successfully:', response);
+        alert(`✅ Email added to label "${label!.labelName}"`);
       },
       error: (err) => {
+        console.error('❌ Error adding email to label:', err);
+        console.error('Error details:', {
+          status: err.status,
+          statusText: err.statusText,
+          error: err.error,
+          message: err.message
+        });
+        
         let errorMsg = 'Failed to add email to label';
+        
+        // Check for specific error messages from backend
         if (typeof err.error === 'string') {
-          errorMsg = err.error;
+          if (err.error.includes('already exists')) {
+            errorMsg = `ℹ️ This email is already in the "${label!.labelName}" label`;
+          } else if (err.error.includes('Mail not found')) {
+            errorMsg = '❌ Email not found. It may have been deleted.';
+          } else if (err.error.includes('Label not found')) {
+            errorMsg = '❌ Label not found. It may have been deleted.';
+          } else if (err.error.includes('Access denied')) {
+            errorMsg = '❌ You do not have permission to modify this label.';
+          } else {
+            errorMsg = err.error;
+          }
         } else if (err.error?.message) {
           errorMsg = err.error.message;
         } else if (err.message) {
           errorMsg = err.message;
         }
+        
         alert(errorMsg);
       }
     });
