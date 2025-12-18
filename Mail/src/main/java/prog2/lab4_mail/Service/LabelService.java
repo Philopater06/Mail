@@ -83,8 +83,9 @@ public class LabelService {
 
 
   @Transactional
-  public ResponseEntity<?> addMailToLabel(Long userId,Long labelId, Mail mail) {
+  public ResponseEntity<?> addMailToLabel(Long userId, Long labelId, Long mailId) { // <-- Changed from Mail mail to Long mailId
 
+    // 1. Fetch Label
     Label label = labelRepository.findById(labelId).orElse(null);
     if (label == null) {
       return ResponseEntity.badRequest().body("Label not found");
@@ -94,14 +95,23 @@ public class LabelService {
       return ResponseEntity.badRequest().body("Access denied: You do not own this label");
     }
 
+    // 2. Fetch Mail INSIDE the Transaction (Ensures fresh data)
+    Mail mail = mailRepository.findById(mailId).orElse(null);
     if (mail == null) {
       return ResponseEntity.badRequest().body("Mail not found");
     }
 
-    if (!mail.getLabel().contains(label)) {
-      mail.getLabel().add(label);
+    // 3. YOUR LOGIC (Now strictly enforces one folder)
+    if (!mail.getLabel().isEmpty()) {
+      if (mail.getLabel().contains(label)) {
+        return ResponseEntity.badRequest().body("Mail is already in this folder");
+      } else {
+        return ResponseEntity.badRequest().body("Mail already exists in a folder");
+      }
     }
 
+    // 4. Save
+    mail.getLabel().add(label);
     mailRepository.save(mail);
     return ResponseEntity.ok(mail);
   }
@@ -109,12 +119,13 @@ public class LabelService {
   @Transactional
   public ResponseEntity<?> moveMailToLabel(Long userId, Long mailId, Long oldLabelId, Long newLabelId) {
 
+    // 1. Fetch Mail (Fresh from DB)
     Mail mail = mailRepository.findById(mailId).orElse(null);
     if (mail == null) {
       return ResponseEntity.badRequest().body("Mail not found");
     }
 
-    // 1. ALWAYS validate the New Label
+    // 2. Validate New Label
     Label newLabel = labelRepository.findById(newLabelId).orElse(null);
     if (newLabel == null) {
       return ResponseEntity.badRequest().body("New label not found");
@@ -124,44 +135,24 @@ public class LabelService {
       return ResponseEntity.badRequest().body("Access denied: You do not own the destination label");
     }
 
-    List<Label> mailLabels = mail.getLabel();
-
-    // 2. HANDLE OLD LABEL LOGIC
-    // Only try to find and remove old label if a valid ID (> 0) is provided
-    if (oldLabelId != null && oldLabelId > 0) {
-      Label oldLabel = labelRepository.findById(oldLabelId).orElse(null);
-
-      if (oldLabel == null) {
-        return ResponseEntity.badRequest().body("Old label not found");
-      }
-
-      if (!oldLabel.getUser().getUserId().equals(userId)) {
-        return ResponseEntity.badRequest().body("Access denied: You do not own the source label");
-      }
-
-      if (mailLabels.contains(oldLabel)) {
-        mailLabels.remove(oldLabel);
-      } else {
-        // Optional: decide if you want to throw error if mail wasn't in old label
-        // For now, we can ignore or return error.
-        // return ResponseEntity.badRequest().body("Mail was not in the source label");
-      }
+    // 3. Optimization: Is it already in the destination folder?
+    if (mail.getLabel().contains(newLabel)) {
+      // If you want to be strict, you can return an error here,
+      // or just say OK since the goal is achieved.
+      return ResponseEntity.ok("Mail is already in this folder");
     }
 
-    // 3. ADD TO NEW LABEL
-    // Prevent duplicates
-    if (!mailLabels.contains(newLabel)) {
-      mailLabels.add(newLabel);
-    }
+    // 4. THE FIX: Enforce "One Folder Only"
+    // Instead of checking 'oldLabelId', we simply wipe the current list.
+    // This ensures the email is removed from its old folder (whatever it was).
+    mail.getLabel().clear();
+
+    // 5. Add to New Label
+    mail.getLabel().add(newLabel);
 
     mailRepository.save(mail);
 
-    // Return appropriate message based on action
-    String msg = (oldLabelId != null && oldLabelId > 0)
-      ? "Mail moved successfully"
-      : "Mail added to label successfully";
-
-    return ResponseEntity.ok(msg);
+    return ResponseEntity.ok("Mail moved successfully");
   }
 
 

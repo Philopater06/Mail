@@ -44,9 +44,7 @@ public class LabelController {
   @PostMapping("/{labelId}/mails")
   public ResponseEntity<?> addMailToLabel(@RequestParam Long userId, @PathVariable Long labelId, @RequestBody MailToLabelRequestDto request) {
 
-    Mail mail = mailService.getMailById(request.getMailId());
-
-    return labelService.addMailToLabel(userId,labelId, mail);
+    return labelService.addMailToLabel(userId, labelId, request.getMailId());
   }
 
   @PutMapping("/move/{userId}")
