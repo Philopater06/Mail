@@ -51,4 +51,26 @@ export class TrashService {
       })
     );
   }
+
+  /**
+   * Backend Endpoint: POST /select/restoreMail/{userId}
+   * Body: List of Mail objects with mailId
+   * Returns: ResponseEntity with success message
+   * 
+   * Bulk restore multiple emails from trash
+   */
+  bulkRestoreFromTrash(userId: number, mailIds: number[]): Observable<any> {
+    console.log(`♻️ Calling bulkRestoreFromTrash - ${mailIds.length} emails`);
+    
+    const mails = mailIds.map(id => ({ mailId: id }));
+    
+    return this.http.delete(
+      `${this.apiUrl}/select/restoreMail/${userId}`,
+      { body: mails, responseType: 'text' }
+    ).pipe(
+      tap(response => {
+        console.log(`✅ bulkRestoreFromTrash Response:`, response);
+      })
+    );
+  }
 }

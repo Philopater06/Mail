@@ -26,7 +26,6 @@ public class Mail {
     name = "sender_id",
     referencedColumnName = "userId"
   )
-  @JsonIgnore
   private User sender;
   private String subject;
   private String body;
@@ -72,6 +71,9 @@ public class Mail {
 
   @Column(nullable = false)
   private String createdDate;
+
+  @Transient
+  private String deletedDate; // Only populated for trash items, not stored in DB
 
   @Builder.Default
   @Column(columnDefinition = "bigint default 1")

@@ -27,4 +27,9 @@ public class SelectController {
     public ResponseEntity<?> deleteMail(@PathVariable Long userId,@RequestBody List<Mail> drafts) {
         return selectService.deleteMail(userId,drafts);
     }
+
+    @DeleteMapping("/restoreMail/{userId}")
+    public ResponseEntity<?> restoreMail(@PathVariable Long userId,@RequestBody List<Mail> drafts) {
+      return selectService.restoreMail(userId,drafts);
+    }
 }

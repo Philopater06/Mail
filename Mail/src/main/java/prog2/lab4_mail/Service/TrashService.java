@@ -53,6 +53,7 @@ public class TrashService {
             }
             TrashItem trashMail = TrashItem.builder()
                     .mail(mail)
+                    .user(user)
                     .deletedDate(LocalDateTime.now().toString())
                     .build();
             trashItemRepository.save(trashMail);

@@ -52,7 +52,7 @@ export class ListComponent implements OnInit,OnDestroy {
   sortMethod: 'byDate' | 'byPriority' = 'byDate';
   sortOrder: 'asc' | 'desc' = 'desc';
 
-  readonly userId = 1;
+  readonly userId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!) : 1;
 
   ngOnInit() {
     this.route.paramMap.subscribe(params => {
@@ -162,6 +162,22 @@ export class ListComponent implements OnInit,OnDestroy {
   onSearch(word: string) {
     this.searchWord.set(word);
     this.isFilterMode.set(false); // Switch to search mode
+    
+    // Clear all filter fields to avoid confusion
+    this.filterCriteria = {
+      sender: '',
+      receiver: '',
+      subject: '',
+      body: '',
+      priority: 0,
+      attachment: false,
+      createdDate: '',
+      sorting: { method: this.sortMethod, sortBy: this.sortOrder }
+    };
+    
+    // Hide filter panel if open
+    this.showFilterPanel.set(false);
+    
     this.currentPage = 1;
     this.loadEmails();
   }
@@ -205,6 +221,10 @@ export class ListComponent implements OnInit,OnDestroy {
     if (hasFilters) {
       this.filterCriteria = cleanedFilters;
       this.isFilterMode.set(true); // Switch to filter mode
+      
+      // Clear search bar to avoid confusion
+      this.searchWord.set('');
+      
       this.currentPage = 1;
       this.loadEmails();
       console.log('🔍 Applying filters:', cleanedFilters);
@@ -346,9 +366,13 @@ export class ListComponent implements OnInit,OnDestroy {
   }
 
   getDisplayUser(mail: Mail): string {
-    if (this.currentFolder === 'sent' || this.currentFolder === 'draft') {
+    // This method is no longer used - display logic moved to template
+    // Kept for backwards compatibility
+    if (this.currentFolder === 'sent') {
       const receiverName = mail.receivers?.[0]?.fullName || 'No Receiver';
       return `To: ${receiverName}`;
+    } else if (this.currentFolder === 'draft') {
+      return mail.sender?.fullName || 'no sender';
     }
     // For inbox, received, trash - show sender
     return mail.sender?.fullName || 'Unknown Sender';
@@ -451,32 +475,17 @@ export class ListComponent implements OnInit,OnDestroy {
     }
 
     const selectedIds = Array.from(this.selectedEmails);
-    let completed = 0;
-    let errors = 0;
-
-    selectedIds.forEach(mailId => {
-      const deleteObservable = this.currentFolder === 'draft' 
-        ? this.mailService.deleteDraft(this.userId, mailId)
-        : this.mailService.deleteEmail(this.userId, mailId);
-
-      deleteObservable.subscribe({
-        next: (response) => {
-          completed++;
-          console.log(`✅ Deleted email ${mailId}`, response);
-          
-          if (completed + errors === selectedIds.length) {
-            this.finalizeBulkOperation(completed, errors, 'deleted');
-          }
-        },
-        error: (err) => {
-          errors++;
-          console.error(`❌ Error deleting email ${mailId}:`, err);
-          
-          if (completed + errors === selectedIds.length) {
-            this.finalizeBulkOperation(completed, errors, 'deleted');
-          }
-        }
-      });
+    
+    // Use bulk delete endpoint for both drafts and trash - permanently deletes
+    this.mailService.bulkDeleteDrafts(this.userId, selectedIds).subscribe({
+      next: (response) => {
+        console.log(`✅ Bulk deleted ${count} ${folderName}`, response);
+        this.finalizeBulkOperation(count, 0, 'deleted');
+      },
+      error: (err) => {
+        console.error(`❌ Error bulk deleting ${folderName}:`, err);
+        this.finalizeBulkOperation(0, count, 'deleted');
+      }
     });
   }
 
@@ -496,28 +505,17 @@ export class ListComponent implements OnInit,OnDestroy {
     }
 
     const selectedIds = Array.from(this.selectedEmails);
-    let completed = 0;
-    let errors = 0;
 
-    selectedIds.forEach(mailId => {
-      this.trashService.moveToTrash(this.userId, mailId).subscribe({
-        next: (response) => {
-          completed++;
-          console.log(`✅ Moved email ${mailId} to trash`, response);
-          
-          if (completed + errors === selectedIds.length) {
-            this.finalizeBulkOperation(completed, errors, 'moved to trash');
-          }
-        },
-        error: (err) => {
-          errors++;
-          console.error(`❌ Error moving email ${mailId} to trash:`, err);
-          
-          if (completed + errors === selectedIds.length) {
-            this.finalizeBulkOperation(completed, errors, 'moved to trash');
-          }
-        }
-      });
+    // Use bulk endpoint
+    this.mailService.bulkMoveToTrash(this.userId, selectedIds).subscribe({
+      next: (response) => {
+        console.log(`✅ Bulk moved ${count} emails to trash`, response);
+        this.finalizeBulkOperation(count, 0, 'moved to trash');
+      },
+      error: (err) => {
+        console.error(`❌ Error bulk moving emails to trash:`, err);
+        this.finalizeBulkOperation(0, count, 'moved to trash');
+      }
     });
   }
 
@@ -536,28 +534,17 @@ export class ListComponent implements OnInit,OnDestroy {
     }
 
     const selectedIds = Array.from(this.selectedEmails);
-    let completed = 0;
-    let errors = 0;
 
-    selectedIds.forEach(mailId => {
-      this.trashService.restoreFromTrash(this.userId, mailId).subscribe({
-        next: (response) => {
-          completed++;
-          console.log(`✅ Restored email ${mailId}`, response);
-          
-          if (completed + errors === selectedIds.length) {
-            this.finalizeBulkOperation(completed, errors, 'restored');
-          }
-        },
-        error: (err) => {
-          errors++;
-          console.error(`❌ Error restoring email ${mailId}:`, err);
-          
-          if (completed + errors === selectedIds.length) {
-            this.finalizeBulkOperation(completed, errors, 'restored');
-          }
-        }
-      });
+    // Use bulk restore endpoint
+    this.trashService.bulkRestoreFromTrash(this.userId, selectedIds).subscribe({
+      next: (response) => {
+        console.log(`✅ Bulk restored ${count} emails`, response);
+        this.finalizeBulkOperation(count, 0, 'restored');
+      },
+      error: (err) => {
+        console.error(`❌ Error bulk restoring emails:`, err);
+        this.finalizeBulkOperation(0, count, 'restored');
+      }
     });
   }
 

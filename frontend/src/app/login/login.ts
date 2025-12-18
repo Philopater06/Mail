@@ -22,7 +22,8 @@ export class LoginComponent {
   });
 
   isLoading = false;
-  backendError: string = ''; // Store the error message here
+  backendError: string = '';
+  showPassword = false;
 
   onLogin(): void {
     // 1. Verify button click
@@ -52,6 +53,7 @@ export class LoginComponent {
         if (response.isAuthenticated) {
           console.log('✅ Authorized! Navigating...');
           localStorage.setItem('user', response.userId);
+          // localStorage.setItem('username', response.fullName);
           this.router.navigate(['/folder/inbox']);
         } else {
           console.warn('⚠️ Login Rejected:', response.errorMSG);

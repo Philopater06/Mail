@@ -48,12 +48,12 @@ public class MailService {
         if(!userId.equals(originalMail.getSender().getUserId())){
             return ResponseEntity.badRequest().body("Error: You can not send a not owned message");
         }
-        if (originalMail.getSubject() == null || originalMail.getSubject().trim().isEmpty()) {
-          return ResponseEntity.badRequest().body("Error: Subject is missing. Please edit the draft to add a subject.");
-        }
-        if (originalMail.getBody() == null || originalMail.getBody().trim().isEmpty()) {
-          return ResponseEntity.badRequest().body("Error: Message body is empty. Please edit the draft to add content.");
-        }
+//        if (originalMail.getSubject() == null || originalMail.getSubject().trim().isEmpty()) {
+//          return ResponseEntity.badRequest().body("Error: Subject is missing. Please edit the draft to add a subject.");
+//        }
+//        if (originalMail.getBody() == null || originalMail.getBody().trim().isEmpty()) {
+//          return ResponseEntity.badRequest().body("Error: Message body is empty. Please edit the draft to add content.");
+//        }
 
         if (originalMail.getReceivers() == null || originalMail.getReceivers().isEmpty()){
           return ResponseEntity.badRequest().body("Error: Select at least one receiver");
@@ -151,16 +151,17 @@ public class MailService {
     }
 
     public List<Mail> getInbox(Long userId){
-        List<Mail> sentMails =getSentMails(userId);
-        List<Mail> receivedMails = getReceivedEmails(userId);
+        List<Mail> sentMails = getSentMails(userId); 
+        List<Mail> receivedMails = getReceivedEmails(userId);    
         List<Mail> trashMails = trashService.getTrashMails(userId);
-        List<Mail> userAllMails=new ArrayList<>(sentMails);
+        List<Long> trashMailIds = trashMails.stream().map(Mail::getMailId).toList();
+        List<Mail> userAllMails = new ArrayList<>(sentMails);
+
         for(Mail mail : receivedMails){
-            if(!userAllMails.contains(mail) && !trashMails.contains(mail)){
+            if(!userAllMails.contains(mail) && !trashMailIds.contains(mail.getMailId())){
                 userAllMails.add(mail);
             }
         }
-
         return userAllMails;
     }
 

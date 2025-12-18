@@ -19,7 +19,7 @@ export class SidebarComponent implements OnInit {
   contacts: Contact[] = [];
   loadingContacts = false;
   error?: string;
-  userId = 5;
+  userId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!) : 1;
 
   openCompose(): void {
     this.composeService.open();

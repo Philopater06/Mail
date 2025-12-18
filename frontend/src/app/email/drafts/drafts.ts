@@ -18,7 +18,7 @@ export class DraftsComponent implements OnInit {
 
   drafts: Mail[] = [];
   isLoading = false;
-  currentUserId = 1;
+  currentUserId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!) : 1;
   editingDraftId: number | null = null;
 
   ngOnInit(): void {

@@ -21,6 +21,12 @@ public class TrashItem {
     @ToString.Exclude
     private Mail mail;
 
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="user_id") 
+    @ToString.Exclude
+    private User user;
+
     @Column(
             name="deleted_date"
     )

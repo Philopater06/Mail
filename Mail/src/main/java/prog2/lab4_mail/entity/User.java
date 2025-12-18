@@ -49,7 +49,7 @@ public class User {
     @ToString.Exclude
     private List<Mail> receivedEmails;
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     @ToString.Exclude
     private List<TrashItem> trash;

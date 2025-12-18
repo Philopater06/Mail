@@ -20,7 +20,7 @@ public class FromCriteria implements Criteria {
 
         List<Mail> fromMails = new ArrayList<>();
         for (Mail mail : mails) {
-            if(mail.getSender().getEmail().contains(sender)){
+            if(mail.getSender() != null && mail.getSender().getEmail() != null && mail.getSender().getEmail().contains(sender)){
                 fromMails.add(mail);
             }
         }

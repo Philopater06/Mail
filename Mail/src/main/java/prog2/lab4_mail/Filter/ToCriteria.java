@@ -20,9 +20,12 @@ public class ToCriteria implements Criteria {
 
         List<Mail> toMails = new ArrayList<>();
         for (Mail mail : mails) {
-            for(User user : mail.getReceivers()){
-                if(user.getEmail().contains(receiver)) {
-                    toMails.add(mail);
+            if(mail.getReceivers() != null) {
+                for(User user : mail.getReceivers()){
+                    if(user != null && user.getEmail() != null && user.getEmail().contains(receiver)) {
+                        toMails.add(mail);
+                        break; // Avoid adding same mail multiple times
+                    }
                 }
             }
         }

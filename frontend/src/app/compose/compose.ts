@@ -101,8 +101,8 @@ export class Compose implements OnInit, OnDestroy {
   // Form definition
   composeForm = this.fb.group({
     receiverEmails: ['', [Validators.required, this.multipleEmailsValidator.bind(this)]],
-    subject: ['', Validators.required],
-    body: ['', Validators.required],
+    subject: [''],
+    body: [''],
     priority: [2]
   });
 
@@ -156,8 +156,9 @@ export class Compose implements OnInit, OnDestroy {
       priority: draft.priority || 2
     });
 
-    // Note: File attachments are already saved, so we don't need to load them here
-    // They will be preserved when updating the draft
+    // Clear selected files since attachments are already saved in the draft
+    // User can add new files if needed, but we don't want to re-upload existing ones
+    this.selectedFiles = [];
     
     this.hasUnsavedChanges = false;
     this.autoSaveStatus.set('idle');
@@ -196,7 +197,7 @@ export class Compose implements OnInit, OnDestroy {
     }
 
     this.autoSaveStatus.set('saving');
-    const currentUserId = 1;
+    const currentUserId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!) : 1;
     const formValue = this.composeForm.value;
 
     // Prepare email data with optional fields
@@ -215,13 +216,16 @@ export class Compose implements OnInit, OnDestroy {
     console.log('💾 Auto-saving draft...', { draftId: this.currentDraftId, data: draftData });
 
     if (this.currentDraftId) {
-      // Update existing draft
+      // Update existing draft - only send files if there are NEW files to add
+      // Empty array means no new files, backend will preserve existing attachments
       this.composeService.editDraft(currentUserId, this.currentDraftId, draftData, this.selectedFiles).subscribe({
         next: (response) => {
           console.log('✅ Draft updated:', response);
           this.autoSaveStatus.set('saved');
           this.hasUnsavedChanges = false;
           this.updateLastSavedTime();
+          // Clear selected files after successful save to prevent duplication
+          this.selectedFiles = [];
           this.composeService.notifyRefresh();
         },
         error: (error) => {
@@ -238,6 +242,8 @@ export class Compose implements OnInit, OnDestroy {
           this.autoSaveStatus.set('saved');
           this.hasUnsavedChanges = false;
           this.updateLastSavedTime();
+          // Clear selected files after successful save to prevent duplication
+          this.selectedFiles = [];
           this.composeService.notifyRefresh();
         },
         error: (error) => {
@@ -302,13 +308,7 @@ export class Compose implements OnInit, OnDestroy {
       errors.push('- One or more email addresses are invalid');
     }
 
-    if (!formValue.subject || !formValue.subject.trim()) {
-      errors.push('- Subject is required');
-    }
-
-    if (!formValue.body || !formValue.body.trim()) {
-      errors.push('- Message body is required');
-    }
+    // Subject and body are now optional - can be empty
 
     return {
       isValid: errors.length === 0,
@@ -337,7 +337,7 @@ export class Compose implements OnInit, OnDestroy {
     }
 
     this.isSending.set(true);
-    const currentUserId = 1;
+    const currentUserId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!) : 1;
     const formValue = this.composeForm.value;
 
     // Split comma-separated emails into array

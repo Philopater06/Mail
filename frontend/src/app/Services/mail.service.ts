@@ -24,6 +24,7 @@ export interface Mail {
   receivers: User[];
   isDraft: boolean;
   createdDate: string;
+  deletedDate?: string; // For trash items
   priority: number;
   attachments?: Attachment[]; 
 }
@@ -216,6 +217,52 @@ export class MailService {
     ).pipe(
       tap(() => {
         console.log(`✅ Attachment downloaded successfully`);
+      })
+    );
+  }
+
+  /**
+   * Backend Endpoint: DELETE /select/deleteMail/{userId}
+   * Body: List of Mail objects with mailId
+   * Returns: ResponseEntity with success message
+   * 
+   * Moves multiple emails to trash (bulk operation)
+   */
+  bulkMoveToTrash(userId: number, mailIds: number[]): Observable<any> {
+    console.log(`🗑️ Calling bulkMoveToTrash - ${mailIds.length} emails`);
+    
+    const mails = mailIds.map(id => ({ mailId: id }));
+    
+    return this.http.delete(
+      `${this.apiUrl}/select/deleteMail/${userId}`,
+      { body: mails, responseType: 'text' }
+    ).pipe(
+      tap(response => {
+        console.log(`✅ bulkMoveToTrash Response:`, response);
+      })
+    );
+  }
+
+  /**
+   * Backend Endpoint: DELETE /select/deleteDraft/{userId}
+   * Body: List of Mail objects with mailId
+   * Returns: ResponseEntity with success message
+   * 
+   * Permanently deletes multiple drafts (bulk operation)
+   */
+  bulkDeleteDrafts(userId: number, mailIds: number[]): Observable<any> {
+    console.log(`🗑️ Calling bulkDeleteDrafts - ${mailIds.length} emails`);
+    console.log('📧 Mail IDs:', mailIds);
+    
+    const mails = mailIds.map(id => ({ mailId: id }));
+    console.log('📦 Sending payload:', mails);
+    
+    return this.http.delete(
+      `${this.apiUrl}/select/deleteDraft/${userId}`,
+      { body: mails, responseType: 'text' }
+    ).pipe(
+      tap(response => {
+        console.log(`✅ bulkDeleteDrafts Response:`, response);
       })
     );
   }

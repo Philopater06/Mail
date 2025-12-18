@@ -19,10 +19,14 @@ export class RegisterComponent {
   registerForm = this.fb.group({
     name: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]]
+    password: ['', [Validators.required, Validators.minLength(8)]],
+    confirmPassword: ['', Validators.required],
   });
 
   isLoading = false;
+  passwordsMismatch = false;
+  showPassword = false;
+  showConfirmPassword = false;
 
   backendNameError: string | null = '';
   backendEmailError: string | null = '';
@@ -59,20 +63,25 @@ export class RegisterComponent {
     this.userService.register({
       fullName: formValue.name!,
       emailAddress: formValue.email!,
-      password: formValue.password!
+      password: formValue.password!,
     }).subscribe({
       next: (response) => {
         this.isLoading = false;
 
         console.log('✅ 5. Service Responded:', response);
 
-        if (response.isAuthenticated) {
+        if(this.passwordsMatchValidator(formValue.password!, formValue.confirmPassword!)){
+          this.passwordsMismatch = true;
+        }
+
+        if (response.isAuthenticated && !this.passwordsMismatch) {
           console.log('✅ Registration SUCCESS');
 
           localStorage.setItem(
             'user',
             response.userId
           );
+          // localStorage.setItem('username', response.fullName);
 
           this.router.navigate(['/folder/inbox']);
         } else {
@@ -117,4 +126,16 @@ export class RegisterComponent {
     this.backendEmailError = null;
     this.backendPasswordError = null;
   }
+
+  private passwordsMatchValidator(psw : string, cnfPsw: string) {
+    const password = psw;
+    const confirmPassword = cnfPsw;
+
+    if (!password || !confirmPassword) {
+      return null; // let required validators handle empty fields
+    }
+
+    return password === confirmPassword ? false : true;
+  }
+
 }

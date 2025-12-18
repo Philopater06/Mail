@@ -7,7 +7,12 @@
   </div>
   <div class="actions-container">
     <div class="profile-menu-wrapper">
-      <button class="avatar" title="Profile menu">A</button>
+      <button class="avatar" title="Profile menu" (click)="toggleProfileMenu()">A</button>
+      <div class="profile-menu" *ngIf="isProfileMenuOpen">
+        <button class="profile-menu-item logout-btn" (click)="logout()">
+          <span>Logout</span>
+        </button>
+      </div>
     </div>
   </div>
 </header>

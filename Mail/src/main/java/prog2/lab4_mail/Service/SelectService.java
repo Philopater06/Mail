@@ -17,11 +17,14 @@ public class SelectService {
     @Autowired
     private TrashService trashService;
 
+    @Autowired
+    private DraftService draftService;
+
     @Transactional
     public ResponseEntity<?> deleteDraft(Long userId,List<Mail> mails){
         for (Mail mail : mails) {
             Long mailId = mail.getMailId();
-            mailService.deleteEmail(userId,mailId);
+            draftService.removeMail(userId,mailId);
         }
         return ResponseEntity.ok("removed");
     }
@@ -34,6 +37,13 @@ public class SelectService {
         }
         return ResponseEntity.ok("moved to trash");
     }
-
+    @Transactional
+    public ResponseEntity<?> restoreMail(Long userId,List<Mail> mails){
+      for (Mail mail : mails) {
+        Long mailId = mail.getMailId();
+        trashService.restoreFromTrash(userId,mailId);
+      }
+      return ResponseEntity.ok("moved to trash");
+    }
 
 }

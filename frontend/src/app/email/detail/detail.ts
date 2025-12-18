@@ -25,7 +25,7 @@ export class DetailComponent implements OnInit {
   isLoading = true;
   currentFolder = 'inbox';
 
-  readonly userId = 1;
+  readonly userId = localStorage.getItem('user') ? parseInt(localStorage.getItem('user')!) : 1;
 
   ngOnInit() {
     // Get email ID from route params
@@ -91,6 +91,8 @@ export class DetailComponent implements OnInit {
           this.email = foundEmail;
           this.isLoading = false;
           console.log('✅ Email details loaded:', this.email);
+          console.log('📎 Attachments:', this.email.attachments);
+          console.log('📎 Attachments count:', this.email.attachments?.length || 0);
           this.cdr.detectChanges(); // Force UI update
         } else if (page < data.totalPages && page < maxPages) {
           // Try next page (up to maxPages)

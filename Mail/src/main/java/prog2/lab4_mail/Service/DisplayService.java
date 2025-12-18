@@ -63,7 +63,9 @@ public class DisplayService {
         if(type.equalsIgnoreCase("trash")){
             List<TrashItem> trashItems = trashService.getTrash(userId);
             for(TrashItem trashItem : trashItems){
-                mails.add(trashItem.getMail());
+                Mail mail = trashItem.getMail();
+                mail.setDeletedDate(trashItem.getDeletedDate()); // Set deletedDate for trash items
+                mails.add(mail);
             }
         }else{
             //FilterFactory filterFactory = new FilterFactory();
@@ -102,7 +104,9 @@ public class DisplayService {
         if(type.equalsIgnoreCase("trash")){
             List<TrashItem> trashItems = trashService.getTrash(userId);
             for(TrashItem trashItem : trashItems){
-                mails.add(trashItem.getMail());
+                Mail mail = trashItem.getMail();
+                mail.setDeletedDate(trashItem.getDeletedDate()); // Set deletedDate for trash items
+                mails.add(mail);
             }
         }else{
             //FilterFactory filterFactory = new FilterFactory();

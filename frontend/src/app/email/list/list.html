@@ -171,11 +171,38 @@
         />
       </label>
 
-      <button class="star-btn" (click)="$event.stopPropagation()">☆</button>
-
-      <span class="email-sender">
-        {{ getDisplayUser(mail) }}
-      </span>
+      <div class="email-sender">
+        <!-- Received: Show only sender -->
+        <div *ngIf="currentFolder === 'received'">
+          <div>from: {{ mail.sender?.fullName || 'Unknown Sender' }}</div>
+        </div>
+        
+        <!-- Sent: Show only receivers -->
+        <div *ngIf="currentFolder === 'sent'" class="sender-list">
+          <div *ngIf="mail.receivers && mail.receivers.length > 0">
+            <div>to:</div>
+            <div *ngFor="let receiver of mail.receivers" class="receiver-item">{{ receiver.fullName }}</div>
+          </div>
+          <div *ngIf="!mail.receivers || mail.receivers.length === 0">to: No Receivers</div>
+        </div>
+        
+        <!-- Draft: Show sender or 'no sender' -->
+        <div *ngIf="currentFolder === 'draft'">
+          <div>from: {{ mail.sender?.fullName || 'no sender' }}</div>
+        </div>
+        
+        <!-- Inbox & Trash: Show both sender and receivers -->
+        <div *ngIf="currentFolder === 'inbox' || currentFolder === 'trash'" class="sender-list">
+          <div>from: {{ mail.sender?.fullName || 'Unknown Sender' }}</div>
+          <div *ngIf="mail.receivers && mail.receivers.length > 0" class="receivers-section">
+            <span>to:</span>
+            <span *ngFor="let receiver of mail.receivers; let i = index" class="receiver-item">
+              {{ receiver.fullName }}<span *ngIf="i < mail.receivers.length - 1">, </span>
+            </span>
+          </div>
+          <div *ngIf="!mail.receivers || mail.receivers.length === 0">to: No Receivers</div>
+        </div>
+      </div>
 
       <div class="email-content">
         <div class="email-subject-line">
@@ -188,7 +215,7 @@
 
 
       <span class="email-time">
-        {{ mail.createdDate | date:'MMM d, y, h:mm a' }}
+        {{ currentFolder === 'trash' && mail.deletedDate ? (mail.deletedDate | date:'MMM d, y, h:mm a') : (mail.createdDate | date:'MMM d, y, h:mm a') }}
       </span>
 
       <div class="priority-badge" [ngStyle]="getPriorityStyle(mail.priority)">
