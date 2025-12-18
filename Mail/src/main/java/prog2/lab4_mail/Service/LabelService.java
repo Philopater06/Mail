@@ -85,7 +85,6 @@ public class LabelService {
   @Transactional
   public ResponseEntity<?> addMailToLabel(Long userId, Long labelId, Long mailId) { // <-- Changed from Mail mail to Long mailId
 
-    // 1. Fetch Label
     Label label = labelRepository.findById(labelId).orElse(null);
     if (label == null) {
       return ResponseEntity.badRequest().body("Label not found");
@@ -95,13 +94,11 @@ public class LabelService {
       return ResponseEntity.badRequest().body("Access denied: You do not own this label");
     }
 
-    // 2. Fetch Mail INSIDE the Transaction (Ensures fresh data)
     Mail mail = mailRepository.findById(mailId).orElse(null);
     if (mail == null) {
       return ResponseEntity.badRequest().body("Mail not found");
     }
 
-    // 3. YOUR LOGIC (Now strictly enforces one folder)
     if (!mail.getLabel().isEmpty()) {
       if (mail.getLabel().contains(label)) {
         return ResponseEntity.badRequest().body("Mail is already in this folder");
@@ -110,7 +107,6 @@ public class LabelService {
       }
     }
 
-    // 4. Save
     mail.getLabel().add(label);
     mailRepository.save(mail);
     return ResponseEntity.ok(mail);
@@ -119,13 +115,12 @@ public class LabelService {
   @Transactional
   public ResponseEntity<?> moveMailToLabel(Long userId, Long mailId, Long oldLabelId, Long newLabelId) {
 
-    // 1. Fetch Mail (Fresh from DB)
+
     Mail mail = mailRepository.findById(mailId).orElse(null);
     if (mail == null) {
       return ResponseEntity.badRequest().body("Mail not found");
     }
 
-    // 2. Validate New Label
     Label newLabel = labelRepository.findById(newLabelId).orElse(null);
     if (newLabel == null) {
       return ResponseEntity.badRequest().body("New label not found");
@@ -135,19 +130,13 @@ public class LabelService {
       return ResponseEntity.badRequest().body("Access denied: You do not own the destination label");
     }
 
-    // 3. Optimization: Is it already in the destination folder?
+
     if (mail.getLabel().contains(newLabel)) {
-      // If you want to be strict, you can return an error here,
-      // or just say OK since the goal is achieved.
-      return ResponseEntity.ok("Mail is already in this folder");
+      return ResponseEntity.ok("Mail is already in this folder ");
     }
 
-    // 4. THE FIX: Enforce "One Folder Only"
-    // Instead of checking 'oldLabelId', we simply wipe the current list.
-    // This ensures the email is removed from its old folder (whatever it was).
     mail.getLabel().clear();
 
-    // 5. Add to New Label
     mail.getLabel().add(newLabel);
 
     mailRepository.save(mail);
@@ -168,7 +157,6 @@ public class LabelService {
       return new ArrayList<>();
     }
 
-    // Force initialization of the collection
     mails.size();
 
     return new ArrayList<>(mails);

@@ -42,8 +42,7 @@ public class DraftService {
         if (user == null) {
             return ResponseEntity.badRequest().body("Sender not found");
         }
-        
-        // Validate receivers only if they are provided
+
         List<String> receiversMails = draft.getReceiverEmails();
         if (receiversMails != null && !receiversMails.isEmpty()) {
             for(String receiverMail : receiversMails) {
@@ -58,8 +57,7 @@ public class DraftService {
                 }
             }
         }
-        
-        // Build mail with optional fields (null-safe)
+
         Mail mail = Mail.builder()
                 .sender(user)
                 .body(draft.getBody() != null ? draft.getBody() : "")
@@ -113,13 +111,12 @@ public class DraftService {
         if (originalMail == null) {
             return ResponseEntity.badRequest().body("Draft not found");
         }
-        
+
         User user = userRepository.findById(userId).orElse(null);
         if (user == null) {
             return ResponseEntity.badRequest().body("Sender not found");
         }
-        
-        // Validate receivers only if they are provided
+
         List<String> receiversMails = draft.getReceiverEmails();
         if (receiversMails != null && !receiversMails.isEmpty()) {
             for(String receiverMail : receiversMails) {
@@ -134,7 +131,7 @@ public class DraftService {
                 }
             }
         }
-        
+
         if(!userId.equals(originalMail.getSender().getUserId())){
             return ResponseEntity.badRequest().body("Error: You can not send a not owned message");
         }
@@ -159,7 +156,7 @@ public class DraftService {
         if (currentAttachments == null) {
             currentAttachments = new ArrayList<>();
         }
-        
+
         Mail updatedMail = originalMail.toBuilder()
           .body(draft.getBody() != null ? draft.getBody() : originalMail.getBody())
           .subject(draft.getSubject() != null ? draft.getSubject() : originalMail.getSubject())

@@ -68,9 +68,7 @@ public class DisplayService {
                 mails.add(mail);
             }
         }else{
-            //FilterFactory filterFactory = new FilterFactory();
-            // it is a component created at the begining of the spring program start so we cant make a new of it
-            FiltersFactory filtersFactory = filterFactory.filtering(type);
+             FiltersFactory filtersFactory = filterFactory.filtering(type);
             mails = filtersFactory.filter(userId);
         }
 
@@ -109,9 +107,7 @@ public class DisplayService {
                 mails.add(mail);
             }
         }else{
-            //FilterFactory filterFactory = new FilterFactory();
-            // it is a component created at the begining of the spring program start so we cant make a new of it
-            FiltersFactory filtersFactory = filterFactory.filtering(type);
+           FiltersFactory filtersFactory = filterFactory.filtering(type);
             mails = filtersFactory.filter(userId);
         }
 
@@ -170,8 +166,7 @@ public class DisplayService {
         for (TrashItem trashItem : trashItems) {
             sortedMails.add(trashItem.getMail());
         }
-        //  sortedMails 1 2 3 4 5 6 7 8 9
-        //  mails       8 4 3 1 2
+
         List<Mail> sortedFilterMails =new ArrayList<>();
         for (Mail mail : sortedMails) {
             if(mails.contains(mail)){

@@ -61,25 +61,33 @@ public class ContactService {
 
     // UPDATE CONTACT
     public ResponseEntity<?> updateContact(Long contactId, ContactRequestDto contactDetails) {
-        Contact contact = contactRepository.findById(contactId)
-                .orElse(null);
-        if (contact == null) {
-            return ResponseEntity.badRequest().body("Contact not found");
-        }
-        //same validations
-        User user = userRepository.findByUserId(contact.getUser().getUserId());
-        User u = userRepository.findByEmail(contactDetails.getEmail()).orElse(null);
-        if (u == null) {
-            return ResponseEntity.badRequest().body("Email not found");
-        }
-        if(user.equals(u)){
-            return ResponseEntity.badRequest().body("You cant add yourself to your contacts.");
-        }
+      Contact contact = contactRepository.findById(contactId)
+        .orElse(null);
+      if (contact == null) {
+        return ResponseEntity.badRequest().body("Contact not found");
+      }
 
-        contact.setFullName(contactDetails.getFullName());
-        contact.setEmail(contactDetails.getEmail());
-        contactRepository.save(contact);
-        return ResponseEntity.ok(contact);
+      User user = contact.getUser();
+
+      User u = userRepository.findByEmail(contactDetails.getEmail()).orElse(null);
+      if (u == null) {
+        return ResponseEntity.badRequest().body("Email not found");
+      }
+
+
+      if (user.getUserId().equals(u.getUserId())) {
+        return ResponseEntity.badRequest().body("You cannot add yourself to your contacts.");
+      }
+
+      if (!contact.getEmail().equals(contactDetails.getEmail()) &&
+        contactRepository.existsByUser_UserIdAndEmail(user.getUserId(), contactDetails.getEmail())) {
+        return ResponseEntity.badRequest().body("This email is already in your contacts.");
+      }
+
+      contact.setFullName(contactDetails.getFullName());
+      contact.setEmail(contactDetails.getEmail());
+      contactRepository.save(contact);
+      return ResponseEntity.ok(contact);
     }
 
     // DELETE CONTACT
@@ -89,11 +97,13 @@ public class ContactService {
 
     // SEARCH CONTACT
     public List<Contact> searchContacts(Long userId, String query) {
+
         String lowerCaseQuery = query.toLowerCase();
         return contactRepository.findAllByUser_UserId(userId).stream()
-                .filter(c -> c.getEmail().contains(lowerCaseQuery) ||
-                        c.getFullName().contains(lowerCaseQuery))
+                .filter(c -> c.getEmail().toLowerCase().contains(lowerCaseQuery) ||
+                        c.getFullName().toLowerCase().contains(lowerCaseQuery))
                 .toList();
+
     }
 
   public List<Contact> sortContacts(Long userId, String direction) {
